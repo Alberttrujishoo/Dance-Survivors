@@ -3274,6 +3274,16 @@ kbd {
   .mobile-hint {
     display: inline;
   }
+
+  .fx-canvas {
+    mix-blend-mode: normal;
+    opacity: 0.82;
+  }
+
+  #gameCanvas,
+  .fx-canvas {
+    contain: layout paint;
+  }
 }
 
 @media (max-width: 980px) {

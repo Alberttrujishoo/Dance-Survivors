@@ -352,14 +352,23 @@ export class Game {
     this.onToast = callbacks.onToast ?? (() => {});
     this.onCombo = callbacks.onCombo ?? (() => {});
 
+    const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+    const cores = navigator.hardwareConcurrency || 8;
+    const memory = navigator.deviceMemory || 8;
+    this.mobileQuality = coarsePointer;
+    this.lowQuality = coarsePointer || cores <= 4 || memory <= 4;
+    this.enemyCap = coarsePointer
+      ? (this.lowQuality ? 300 : 380)
+      : (this.lowQuality ? 600 : 760);
+
     this.pools = {
-      enemies: new Pool({ name: 'enemies', size: 1000, create: createEnemy, reset: resetEnemy }),
-      projectiles: new Pool({ name: 'projectiles', size: 800, create: createProjectile, reset: resetProjectile }),
-      gems: new Pool({ name: 'gems', size: 1400, create: createGem, reset: resetGem }),
-      pickups: new Pool({ name: 'pickups', size: 180, create: createPickup, reset: resetPickup }),
-      numbers: new Pool({ name: 'numbers', size: 420, create: createNumber, reset: resetNumber }),
-      effects: new Pool({ name: 'effects', size: 320, create: createEffect, reset: resetEffect }),
-      destructibles: new Pool({ name: 'destructibles', size: 70, create: createDestructible, reset: resetDestructible }),
+      enemies: new Pool({ name: 'enemies', size: coarsePointer ? 420 : (this.lowQuality ? 700 : 1000), create: createEnemy, reset: resetEnemy }),
+      projectiles: new Pool({ name: 'projectiles', size: coarsePointer ? 500 : 800, create: createProjectile, reset: resetProjectile }),
+      gems: new Pool({ name: 'gems', size: coarsePointer ? 800 : 1400, create: createGem, reset: resetGem }),
+      pickups: new Pool({ name: 'pickups', size: coarsePointer ? 120 : 180, create: createPickup, reset: resetPickup }),
+      numbers: new Pool({ name: 'numbers', size: coarsePointer ? 260 : 420, create: createNumber, reset: resetNumber }),
+      effects: new Pool({ name: 'effects', size: coarsePointer ? 220 : 320, create: createEffect, reset: resetEffect }),
+      destructibles: new Pool({ name: 'destructibles', size: coarsePointer ? 50 : 70, create: createDestructible, reset: resetDestructible }),
     };
 
     this.grid = new SpatialGrid(70, 2048, 4200);
@@ -384,7 +393,6 @@ export class Game {
     this.viewW = 1280;
     this.viewH = 720;
 
-    this.enemyCap = window.matchMedia?.('(pointer: coarse)').matches ? 430 : 760;
     this.runActive = false;
     this.endgame = false;
     this.reaperSpawned = false;

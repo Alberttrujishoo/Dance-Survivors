@@ -51,6 +51,9 @@ export class VisualizerFX {
       sceneIndex: 0,
       sceneAlpha: 1,
     };
+    const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+    this.lowQuality = coarsePointer || (navigator.hardwareConcurrency || 8) <= 4;
+    this.state.quality = this.lowQuality ? 0.4 : 0.62;
 
     this.VisualEX = window.VisualEX;
     this.director = this.VisualEX?.SceneDirector ? new this.VisualEX.SceneDirector() : null;

@@ -17,6 +17,20 @@
 - **14 armas, 14 evoluciones, 6 pasivas, 4 personajes y afijos de pista**.
 - **Sin frameworks ni build step**: HTML5 Canvas, CSS y JavaScript moderno.
 
+## Rendimiento móvil
+
+El juego detecta dispositivos táctiles y equipos de gama baja para mantener el objetivo de **60 FPS**:
+
+- Resolución interna adaptativa: DPR máximo de **1,25** en móvil y equipos lentos, **2** en escritorio.
+- Límite de píxeles para evitar canvas gigantes en pantallas de alta densidad.
+- Menos enemigos simultáneos: **300-380** en móvil frente a **760** en escritorio.
+- Pools de enemigos, proyectiles, gemas, efectos y números reducidos en móvil.
+- Sin sombras ni brillos secundarios en calidad de rendimiento.
+- Menos partículas en el menú y visualizaciones con menor complejidad.
+- Fast path de dibujo para sprites sin rotación, evitando `save/restore` innecesarios.
+- Números de daño limitados y sin contorno en móvil.
+- `touch-action: none`, áreas seguras y joystick táctil flotante.
+
 ## Controles
 
 - **WASD / flechas:** mover.

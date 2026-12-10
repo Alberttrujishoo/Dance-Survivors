@@ -11,7 +11,14 @@ export class Renderer {
     this.input = input;
     this.width = window.innerWidth;
     this.height = window.innerHeight;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+    const cores = navigator.hardwareConcurrency || 8;
+    const memory = navigator.deviceMemory || 8;
+    this.isMobile = coarsePointer;
+    this.lowQuality = coarsePointer || cores <= 4 || memory <= 4;
+    this.maxDpr = this.lowQuality ? 1.25 : (coarsePointer ? 1.5 : 2);
+    this.maxPixels = this.lowQuality ? 900000 : 4200000;
+    this.dpr = 1;
     this.vignette = null;
     this.menuFog = [];
     this.menuEmbers = [];
@@ -38,7 +45,9 @@ export class Renderer {
   resize() {
     this.width = Math.max(320, window.innerWidth);
     this.height = Math.max(240, window.innerHeight);
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rawDpr = window.devicePixelRatio || 1;
+    const areaDpr = Math.sqrt(this.maxPixels / Math.max(1, this.width * this.height));
+    this.dpr = Math.max(1, Math.min(rawDpr, this.maxDpr, areaDpr));
     this.canvas.width = Math.floor(this.width * this.dpr);
     this.canvas.height = Math.floor(this.height * this.dpr);
     this.canvas.style.width = `${this.width}px`;
@@ -112,8 +121,11 @@ export class Renderer {
   }
 
   buildMenuParticles() {
+    const fogCount = this.lowQuality ? 10 : 18;
+    const emberCount = this.lowQuality ? 18 : 34;
+    const batCount = this.lowQuality ? 4 : 7;
     this.menuFog.length = 0;
-    for (let i = 0; i < 18; i += 1) {
+    for (let i = 0; i < fogCount; i += 1) {
       this.menuFog.push({
         x: Math.random(),
         y: Math.random(),
@@ -124,7 +136,7 @@ export class Renderer {
       });
     }
     this.menuEmbers.length = 0;
-    for (let i = 0; i < 34; i += 1) {
+    for (let i = 0; i < emberCount; i += 1) {
       this.menuEmbers.push({
         x: Math.random(),
         y: Math.random(),
@@ -135,7 +147,7 @@ export class Renderer {
       });
     }
     this.menuBats.length = 0;
-    for (let i = 0; i < 7; i += 1) {
+    for (let i = 0; i < batCount; i += 1) {
       this.menuBats.push({
         x: Math.random(),
         y: 0.08 + Math.random() * 0.32,
@@ -447,6 +459,7 @@ export class Renderer {
     for (let i = 0; i < props.size; i += 1) {
       const prop = props.items[i];
       if (!prop.active) continue;
+      if (this.lowQuality && (i & 1) === 1) continue;
       if (!this.isVisible(prop.x, prop.y, 220)) continue;
       const flicker = 0.72 + Math.sin(game.time * 11 + prop.bob) * 0.12;
       ctx.globalAlpha = 0.34 * flicker + rhythmGlow;
@@ -625,7 +638,7 @@ export class Renderer {
         const size = enemy.spriteHeight * 2.1;
         ctx.drawImage(glow.canvas, enemy.x - size / 2, enemy.y - size * 0.7, size, size);
         ctx.globalAlpha = 1;
-      } else if (enemy.elite) {
+      } else if (!this.lowQuality && enemy.elite) {
         const glow = this.assets.get('glow_red');
         ctx.globalAlpha = 0.22 + Math.sin(game.time * 5 + enemy.uid) * 0.05;
         const size = enemy.spriteHeight * 1.45;
@@ -633,9 +646,11 @@ export class Renderer {
         ctx.globalAlpha = 1;
       }
 
-      ctx.globalAlpha = 0.72;
-      ctx.drawImage(this.shadow, enemy.x - shadowWidth / 2, enemy.y - 6, shadowWidth, shadowWidth * 0.35);
-      ctx.globalAlpha = 1;
+      if (!this.lowQuality || enemy.boss || enemy.elite) {
+        ctx.globalAlpha = 0.72;
+        ctx.drawImage(this.shadow, enemy.x - shadowWidth / 2, enemy.y - 6, shadowWidth, shadowWidth * 0.35);
+        ctx.globalAlpha = 1;
+      }
 
       this.drawWorldSprite(
         ctx, key, enemy.x, enemy.y + bob, enemy.spriteHeight,
@@ -766,11 +781,13 @@ export class Renderer {
       if (!projectile.active || !this.isVisible(projectile.x, projectile.y, 80)) continue;
 
       if (projectile.kind === 'orbit') {
-        const glowSize = 68 + rhythmPulse * 12;
-        ctx.globalAlpha = 0.22 + rhythmPulse * 0.18;
-        const glow = this.assets.get('glow_amber');
-        ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize * 0.58, glowSize, glowSize);
-        ctx.globalAlpha = 1;
+        if (!this.lowQuality) {
+          const glowSize = 68 + rhythmPulse * 12;
+          ctx.globalAlpha = 0.22 + rhythmPulse * 0.18;
+          const glow = this.assets.get('glow_amber');
+          ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize * 0.58, glowSize, glowSize);
+          ctx.globalAlpha = 1;
+        }
         this.drawCenteredSprite(
           ctx, projectile.sprite, projectile.x, projectile.y,
           30 + rhythmPulse * 3, projectile.rotation, false,
@@ -779,11 +796,13 @@ export class Renderer {
       }
 
       if (projectile.kind === 'boomerang') {
-        const glowSize = 60 + rhythmPulse * 10;
-        ctx.globalAlpha = 0.2 + rhythmPulse * 0.12;
-        const glow = this.assets.get('glow_amber');
-        ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize * 0.55, glowSize, glowSize);
-        ctx.globalAlpha = 1;
+        if (!this.lowQuality) {
+          const glowSize = 60 + rhythmPulse * 10;
+          ctx.globalAlpha = 0.2 + rhythmPulse * 0.12;
+          const glow = this.assets.get('glow_amber');
+          ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize * 0.55, glowSize, glowSize);
+          ctx.globalAlpha = 1;
+        }
         this.drawCenteredSprite(
           ctx, projectile.sprite, projectile.x, projectile.y,
           26 + rhythmPulse * 3, projectile.rotation, false,
@@ -792,11 +811,13 @@ export class Renderer {
       }
 
       if (projectile.kind === 'drone') {
-        const glowSize = 54 + rhythmPulse * 10;
-        ctx.globalAlpha = 0.18 + rhythmPulse * 0.1;
-        const glow = this.assets.get('glow_blue');
-        ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize * 0.55, glowSize, glowSize);
-        ctx.globalAlpha = 1;
+        if (!this.lowQuality) {
+          const glowSize = 54 + rhythmPulse * 10;
+          ctx.globalAlpha = 0.18 + rhythmPulse * 0.1;
+          const glow = this.assets.get('glow_blue');
+          ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize * 0.55, glowSize, glowSize);
+          ctx.globalAlpha = 1;
+        }
         const bob = Math.sin(projectile.orbitAngle * 2) * 2;
         this.drawCenteredSprite(
           ctx, projectile.sprite, projectile.x, projectile.y + bob,
@@ -806,11 +827,13 @@ export class Renderer {
       }
 
       if (projectile.kind === 'summon') {
-        const glowSize = 64 + rhythmPulse * 12;
-        ctx.globalAlpha = 0.18 + rhythmPulse * 0.1;
-        const glow = this.assets.get('glow_blue');
-        ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize * 0.6, glowSize, glowSize);
-        ctx.globalAlpha = 1;
+        if (!this.lowQuality) {
+          const glowSize = 64 + rhythmPulse * 12;
+          ctx.globalAlpha = 0.18 + rhythmPulse * 0.1;
+          const glow = this.assets.get('glow_blue');
+          ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize * 0.6, glowSize, glowSize);
+          ctx.globalAlpha = 1;
+        }
         this.drawCenteredSprite(
           ctx, projectile.sprite, projectile.x, projectile.y,
           34 + rhythmPulse * 3, projectile.rotation, false,
@@ -819,11 +842,13 @@ export class Renderer {
       }
 
       if (projectile.kind === 'ricochet') {
-        const glowSize = 44 + rhythmPulse * 8;
-        ctx.globalAlpha = 0.18 + rhythmPulse * 0.1;
-        const glow = this.assets.get('glow_blue');
-        ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize * 0.55, glowSize, glowSize);
-        ctx.globalAlpha = 1;
+        if (!this.lowQuality) {
+          const glowSize = 44 + rhythmPulse * 8;
+          ctx.globalAlpha = 0.18 + rhythmPulse * 0.1;
+          const glow = this.assets.get('glow_blue');
+          ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize * 0.55, glowSize, glowSize);
+          ctx.globalAlpha = 1;
+        }
         this.drawCenteredSprite(
           ctx, projectile.sprite, projectile.x, projectile.y,
           19 + rhythmPulse * 2, projectile.rotation, false,
@@ -834,6 +859,19 @@ export class Renderer {
       if (projectile.kind === 'beam') {
         const x2 = projectile.x + Math.cos(projectile.rotation) * projectile.beamLength;
         const y2 = projectile.y + Math.sin(projectile.rotation) * projectile.beamLength;
+        if (this.lowQuality) {
+          ctx.save();
+          ctx.globalAlpha = 0.8;
+          ctx.strokeStyle = projectile.color;
+          ctx.lineWidth = projectile.beamWidth;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(projectile.x, projectile.y);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = 0.18 + rhythmPulse * 0.12;
@@ -881,30 +919,32 @@ export class Renderer {
       }
 
       if (projectile.kind === 'bolt') {
-        if (projectile.sprite === 'bolt_holy') {
-          const glowSize = 60 + rhythmPulse * 10;
-          ctx.globalAlpha = 0.2 + rhythmPulse * 0.12;
-          const glow = this.assets.get('glow_amber');
-          ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize * 0.55, glowSize, glowSize);
-          ctx.globalAlpha = 1;
-        } else if (projectile.sprite === 'bolt_knife' || projectile.sprite === 'bolt_knifeEvo') {
-          ctx.globalAlpha = 1;
-        } else {
-          const glowSize = 52 + rhythmPulse * 10;
-          ctx.globalAlpha = 0.18 + rhythmPulse * 0.12;
-          const glow = this.assets.get('glow_blue');
-          ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize * 0.56, glowSize, glowSize);
-          ctx.globalAlpha = 1;
+        if (!this.lowQuality) {
+          if (projectile.sprite === 'bolt_holy') {
+            const glowSize = 60 + rhythmPulse * 10;
+            ctx.globalAlpha = 0.2 + rhythmPulse * 0.12;
+            const glow = this.assets.get('glow_amber');
+            ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize * 0.55, glowSize, glowSize);
+            ctx.globalAlpha = 1;
+          } else if (projectile.sprite !== 'bolt_knife' && projectile.sprite !== 'bolt_knifeEvo') {
+            const glowSize = 52 + rhythmPulse * 10;
+            ctx.globalAlpha = 0.18 + rhythmPulse * 0.12;
+            const glow = this.assets.get('glow_blue');
+            ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize * 0.56, glowSize, glowSize);
+            ctx.globalAlpha = 1;
+          }
         }
         const baseHeight = projectile.sprite === 'bolt_knife' ? 14 : projectile.sprite === 'bolt_knifeEvo' ? 18 : 20;
         const height = baseHeight + (game.rhythmMode ? rhythmPulse * 2 : 0);
         this.drawCenteredSprite(ctx, projectile.sprite, projectile.x, projectile.y, height, projectile.rotation, false);
       } else if (projectile.kind === 'axe') {
-        const glowSize = 56 + rhythmPulse * 10;
-        ctx.globalAlpha = 0.2 + rhythmPulse * 0.12;
-        const glow = this.assets.get('glow_amber');
-        ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize / 2, glowSize, glowSize);
-        ctx.globalAlpha = 1;
+        if (!this.lowQuality) {
+          const glowSize = 56 + rhythmPulse * 10;
+          ctx.globalAlpha = 0.2 + rhythmPulse * 0.12;
+          const glow = this.assets.get('glow_amber');
+          ctx.drawImage(glow.canvas, projectile.x - glowSize / 2, projectile.y - glowSize / 2, glowSize, glowSize);
+          ctx.globalAlpha = 1;
+        }
         this.drawCenteredSprite(
           ctx, 'bolt_axe', projectile.x, projectile.y - 4,
           34 + (game.rhythmMode ? rhythmPulse * 3 : 0), projectile.rotation, false,
@@ -1195,20 +1235,30 @@ export class Renderer {
     const numbers = game.pools.numbers;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    let rendered = 0;
     for (let i = 0; i < numbers.size; i += 1) {
       const number = numbers.items[i];
       if (!number.active) continue;
+      if (this.lowQuality && rendered >= 36) break;
       if (!this.isVisible(number.x, number.y, 90)) continue;
       const alpha = Math.min(1, number.life / number.maxLife * 1.7);
       ctx.globalAlpha = alpha;
-      ctx.font = number.big ? 'bold 20px "Trebuchet MS", sans-serif' : 'bold 13px "Trebuchet MS", sans-serif';
-      ctx.lineWidth = number.big ? 4 : 3;
-      ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-      ctx.fillStyle = number.color;
+      if (number.big) {
+        ctx.font = 'bold 20px "Trebuchet MS", sans-serif';
+        ctx.lineWidth = 4;
+      } else {
+        ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
+        ctx.lineWidth = 3;
+      }
       const text = `${Math.round(number.value)}`;
-      ctx.strokeText(text, number.x, number.y);
+      if (!this.lowQuality) {
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        ctx.strokeText(text, number.x, number.y);
+      }
+      ctx.fillStyle = number.color;
       ctx.fillText(text, number.x, number.y);
       ctx.globalAlpha = 1;
+      rendered += 1;
     }
   }
 
@@ -1249,6 +1299,19 @@ export class Renderer {
     const sprite = this.assets.get(key);
     const height = worldHeight;
     const width = height * (sprite.width / sprite.height);
+
+    if (!flipX && !rotation && scaleX === 1 && scaleY === 1) {
+      const previousAlpha = ctx.globalAlpha;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(sprite.canvas, x - width / 2, y - height, width, height);
+      if (flash) {
+        ctx.globalAlpha = alpha * 0.88;
+        ctx.drawImage(sprite.white, x - width / 2, y - height, width, height);
+      }
+      ctx.globalAlpha = previousAlpha;
+      return;
+    }
+
     ctx.save();
     ctx.translate(x, y);
     if (flipX) ctx.scale(-1, 1);
@@ -1267,6 +1330,18 @@ export class Renderer {
     const sprite = this.assets.get(key);
     const height = worldHeight;
     const width = height * (sprite.width / sprite.height);
+
+    if (!rotation) {
+      const previousAlpha = ctx.globalAlpha;
+      ctx.drawImage(sprite.canvas, x - width / 2, y - height / 2, width, height);
+      if (flash) {
+        ctx.globalAlpha = previousAlpha * 0.8;
+        ctx.drawImage(sprite.white, x - width / 2, y - height / 2, width, height);
+      }
+      ctx.globalAlpha = previousAlpha;
+      return;
+    }
+
     ctx.save();
     ctx.translate(x, y);
     if (rotation) ctx.rotate(rotation);
