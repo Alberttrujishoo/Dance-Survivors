@@ -17,51 +17,6 @@
 - **14 armas, 14 evoluciones, 6 pasivas, 4 personajes y afijos de pista**.
 - **Sin frameworks ni build step**: HTML5 Canvas, CSS y JavaScript moderno.
 
-## Demo
-
-Si GitHub Pages está activado para este repositorio:
-
-```text
-https://alberttrujishoo.github.io/Dance-Survivors/
-```
-
-También puedes ejecutarlo en local con `iniciar_juego.bat` o `python -m http.server 8080`.
-
-## Inicio rápido
-
-Haz doble clic en:
-
-```text
-iniciar_juego.bat
-```
-
-El lanzador inicia un servidor local en `http://127.0.0.1:8080` y abre el navegador. Mantén la ventana de la consola abierta mientras juegas.
-
-No hay un `.exe` compilado: Dance Survivors es una aplicación web estática. Su punto de entrada real es `index.html`, que debe abrirse mediante HTTP.
-
-## Ejecutar en local
-
-Los módulos ES necesitan un servidor HTTP (no abras `index.html` con `file://`).
-
-```powershell
-python -m http.server 8080
-```
-
-Abre `http://localhost:8080`.
-
-## Desplegar en GitHub Pages
-
-1. Sube el proyecto a un repositorio (la raíz debe contener `index.html`).
-2. En GitHub: **Settings → Pages → Deploy from a branch**.
-3. Elige la rama `main` y la carpeta `/ (root)`.
-4. Todas las rutas son relativas, así que funciona también en `usuario.github.io/repositorio/`.
-
-## Desplegar en Cloudflare Pages
-
-- **Framework preset:** None
-- **Build command:** (vacío)
-- **Build output directory:** `/` o la raíz del proyecto
-
 ## Controles
 
 - **WASD / flechas:** mover.
@@ -75,8 +30,6 @@ Abre `http://localhost:8080`.
 1. **Modo Ritmo**: modo principal. Setlist, análisis musical y movimiento híbrido sincronizado al beat.
 2. **Modo Clásico**: la supervivencia original de 15 o 30 minutos.
 3. **PowerUps permanentes**: mejoras entre partidas.
-
-La versión anterior del modo ritmo queda desactivada en el menú principal. Su código se conserva por compatibilidad, pero ya no se puede seleccionar desde la pantalla de inicio.
 
 ## Características
 
@@ -115,7 +68,7 @@ Los jefes mayores y los necromantes disparan proyectiles hostiles; el Escudo de 
 
 ## Modo Ritmo
 
-El modo ritmo no necesita charts `.sm`: analiza cualquier audio importado.
+El modo ritmo analiza cualquier audio importado.
 
 1. En el menú principal pulsa **Modo Ritmo**.
 2. Añade varias canciones locales (MP3, OGG, WAV, M4A, FLAC) o usa la demo `SYSTEM RAVE`.
@@ -252,77 +205,6 @@ Las 16 escenas del VisualEX Player están integradas como overlay ligero:
 Consulta `LISTA_PERSONAJES_ARMAS_PODERES.txt` (texto plano para Bloc de notas).
 Incluye todos los personajes, armas, pasivas, evoluciones, PowerUps, enemigos,
 plantillas para añadir contenido y reglas para renombrar sin romper referencias.
-
-## Añadir un personaje
-
-Edita `src/config/characters.js` y añade un objeto nuevo:
-
-```js
-{
-  id: 'nuevo',
-  name: 'Nuevo',
-  title: 'El Recién Llegado',
-  description: '...',
-  spritePath: 'assets/sprites/nuevo.png', // opcional
-  startingWeapon: 'whip',
-  stats: {
-    maxHp: 100,
-    moveSpeed: 105,
-    might: 1,
-    area: 1,
-    cooldown: 1,
-    amount: 0,
-    magnet: 1,
-    growth: 1,
-  },
-  statBars: { Vida: 0.6, Poder: 0.6, Velocidad: 0.6, Suerte: 0.6 },
-}
-```
-
-El motor genera un sprite procedural para cualquier id que no tenga PNG. Para usar arte propio, coloca el archivo en la ruta indicada. Los marcadores transparentes de 1×1 que vienen por defecto se ignoran automáticamente.
-
-## Añadir armas, pasivas y enemigos
-
-- Armas y pasivas: `src/config/weapons.js`.
-- Enemigos, tablas de aparición, jefes y botín: `src/config/enemies.js`.
-- Mejoras permanentes: `src/config/powerups.js`.
-
-## Estructura
-
-```text
-index.html
-style.css
-src/
-  main.js
-  config/
-    characters.js
-    weapons.js
-    enemies.js
-    powerups.js
-  engine/
-    assets.js
-    audio.js
-    input.js
-    pool.js
-    renderer.js
-    spatialGrid.js
-    storage.js
-  game/
-    Game.js
-  rhythm/
-    analysisWorker.js
-    audioAnalyzer.js
-    wavePlan.js
-    rhythmRun.js
-    VisualizerFX.js
-    visualex/
-      utils.js
-      scenes.js
-      demo.js
-  ui/
-    UI.js
-assets/sprites/
-```
 
 ## Créditos de visualizaciones
 
