@@ -35,6 +35,8 @@ export class AudioEngine {
     this.songDuration = 0;
     this.songToken = 0;
     this.songEndedHandler = null;
+    this.silentAudio = null;
+    this.silentAudioUrl = null;
     this.songFeatures = {
       bass: 0,
       lowMid: 0,
@@ -52,8 +54,80 @@ export class AudioEngine {
     document.addEventListener('visibilitychange', this._onVisibility);
   }
 
+  _isIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  /**
+   * Safari/iOS usa por defecto una sesión "ambient", que respeta el
+   * interruptor de silencio. "playback" permite reproducir audio de juego
+   * aunque el teléfono esté en modo silencio.
+   */
+  _configureAudioSession() {
+    if (!navigator.audioSession) return false;
+    try {
+      navigator.audioSession.type = 'playback';
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Fallback para iOS anteriores a Safari 16.4. Un audio HTML silencioso
+   * mantiene activa una sesión de reproducción mientras Web Audio genera
+   * el sonido real.
+   */
+  _ensureSilentAudio() {
+    if (this.silentAudio || !this._isIOS()) return;
+    const sampleRate = 8000;
+    const sampleCount = Math.floor(sampleRate * 0.25);
+    const buffer = new ArrayBuffer(44 + sampleCount * 2);
+    const view = new DataView(buffer);
+    const writeString = (offset, text) => {
+      for (let i = 0; i < text.length; i += 1) {
+        view.setUint8(offset + i, text.charCodeAt(i));
+      }
+    };
+    writeString(0, 'RIFF');
+    view.setUint32(4, 36 + sampleCount * 2, true);
+    writeString(8, 'WAVE');
+    writeString(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeString(36, 'data');
+    view.setUint32(40, sampleCount * 2, true);
+
+    const url = URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+    const audio = document.createElement('audio');
+    audio.src = url;
+    audio.loop = true;
+    audio.preload = 'auto';
+    audio.playsInline = true;
+    audio.setAttribute('playsinline', '');
+    audio.volume = 0.01;
+    audio.style.display = 'none';
+    document.body.appendChild(audio);
+    this.silentAudio = audio;
+    this.silentAudioUrl = url;
+  }
+
+  _unlockIOSAudio() {
+    this._configureAudioSession();
+    if (!this._isIOS()) return;
+    this._ensureSilentAudio();
+    this.silentAudio?.play().catch(() => {});
+  }
+
   /** Debe llamarse desde un gesto del usuario. */
   init() {
+    this._unlockIOSAudio();
     if (this.ctx) {
       if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
       return true;
@@ -116,6 +190,7 @@ export class AudioEngine {
     if (document.hidden) {
       this.ctx.suspend().catch(() => {});
     } else if (!this.muted) {
+      this._unlockIOSAudio();
       this.ctx.resume().catch(() => {});
     }
   }
@@ -126,7 +201,10 @@ export class AudioEngine {
     const now = this.ctx.currentTime;
     this.master.gain.cancelScheduledValues(now);
     this.master.gain.setTargetAtTime(this.muted ? 0 : this.volume, now, 0.025);
-    if (!this.muted) this.ctx.resume().catch(() => {});
+    if (!this.muted) {
+      this._unlockIOSAudio();
+      this.ctx.resume().catch(() => {});
+    }
   }
 
   setDucked(ducked) {

@@ -32,6 +32,12 @@ El juego detecta dispositivos táctiles y equipos de gama baja para mantener el 
 - `touch-action: none`, áreas seguras y joystick táctil flotante.
 - Controles por bordes en **vertical y horizontal**, con multitáctil para diagonales.
 
+## Audio en iPhone
+
+- En Safari/iOS 16.4 o superior se declara la sesión de audio como `playback`, por lo que el juego puede sonar aunque el interruptor de silencio esté activado.
+- En versiones anteriores se usa un audio HTML silencioso como respaldo para mantener activa la sesión de reproducción.
+- El botón de mute del juego sigue funcionando de forma independiente.
+
 ## Controles
 
 - **WASD / flechas:** mover.
