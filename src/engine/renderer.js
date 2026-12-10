@@ -353,6 +353,7 @@ export class Renderer {
     }
 
     this.drawOffscreenIndicators(ctx, game);
+    this.drawTouchZones(ctx);
     this.drawJoystick(ctx);
   }
 
@@ -1260,6 +1261,47 @@ export class Renderer {
       ctx.globalAlpha = 1;
       rendered += 1;
     }
+  }
+
+  drawTouchZones(ctx) {
+    if (!this.input?.touchMode) return;
+    const directions = this.input.touchDirections;
+    const width = this.width;
+    const height = this.height;
+    const thickness = Math.min(64, Math.max(34, Math.min(width, height) * 0.09));
+    const activeAlpha = 0.1;
+    const idleAlpha = 0.012;
+    const paint = (direction, x, y, w, h) => {
+      const active = directions?.has(direction) ? activeAlpha : idleAlpha;
+      ctx.fillStyle = `rgba(217, 198, 255, ${active})`;
+      ctx.fillRect(x, y, w, h);
+    };
+    paint('left', 0, 0, thickness, height);
+    paint('right', width - thickness, 0, thickness, height);
+    paint('up', 0, 0, width, thickness);
+    paint('down', 0, height - thickness, width, thickness);
+
+    const chevron = (direction, x, y, rotation) => {
+      const active = directions?.has(direction);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.globalAlpha = active ? 0.62 : 0.18;
+      ctx.strokeStyle = '#d9c6ff';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-6, -8);
+      ctx.lineTo(4, 0);
+      ctx.lineTo(-6, 8);
+      ctx.stroke();
+      ctx.restore();
+    };
+    chevron('left', 20, height * 0.5, Math.PI);
+    chevron('right', width - 20, height * 0.5, 0);
+    chevron('up', width * 0.5, height * 0.28, -Math.PI / 2);
+    chevron('down', width * 0.5, height * 0.72, Math.PI / 2);
   }
 
   drawJoystick(ctx) {

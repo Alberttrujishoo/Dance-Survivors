@@ -101,6 +101,15 @@ function getAffixSuffix() {
   return ` · ${game.rhythmAffixes.map((affix) => `${affix.glyph} ${affix.name}`).join(' · ')}`;
 }
 
+function scheduleTouchHint() {
+  if (!window.matchMedia?.('(pointer: coarse)').matches) return;
+  setTimeout(() => {
+    if (state === 'playing') {
+      ui.toast('Bordes: moverte · Centro: joystick', false);
+    }
+  }, 2600);
+}
+
 function clearRhythmTimers() {
   if (stageTimer) {
     clearTimeout(stageTimer);
@@ -194,7 +203,7 @@ function startRun(character, duration) {
   const touchDevice = window.matchMedia?.('(pointer: coarse)').matches;
   ui.toast(
     touchDevice
-      ? 'Toca y arrastra para moverte · ataque automático'
+      ? 'Bordes: moverte · Centro: joystick · ataque automático'
       : 'WASD / Flechas para moverte · ataque automático',
     false,
   );
@@ -317,6 +326,7 @@ async function startRhythmSession(payload, token = preparationToken) {
     ui.updateHud(game);
     setState('playing');
     ui.toast(`Pista 1/${run.trackCount} · ${run.title}${getAffixSuffix()}`, false);
+    scheduleTouchHint();
     lastFrame = performance.now();
   } catch (error) {
     game.runActive = false;

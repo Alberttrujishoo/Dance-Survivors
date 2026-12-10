@@ -12,6 +12,8 @@ export class Input {
     this.axisY = 0;
     this.facingX = 1;
     this.facingY = 0;
+    this.touchMode = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+    this.touchDirections = new Map();
 
     this.joystick = {
       active: false,
@@ -55,10 +57,36 @@ export class Input {
     this.keys = Object.create(null);
     this.axisX = 0;
     this.axisY = 0;
+    this.touchDirections.clear();
     this.joystick.active = false;
     this.joystick.pointerId = -1;
     this.joystick.dx = 0;
     this.joystick.dy = 0;
+  }
+
+  /**
+   * Detecta si el toque cae en una de las cuatro zonas direccionales.
+   * El centro queda libre para el joystick flotante.
+   */
+  _getTouchDirection(clientX, clientY) {
+    const width = this.canvas.clientWidth || window.innerWidth;
+    const height = this.canvas.clientHeight || window.innerHeight;
+    const xEdge = width * 0.26;
+    const yEdge = height * 0.2;
+    const horizontal = clientX < xEdge ? -1 : clientX > width - xEdge ? 1 : 0;
+    const vertical = clientY < yEdge ? -1 : clientY > height - yEdge ? 1 : 0;
+
+    if (horizontal === 0 && vertical === 0) return null;
+    if (horizontal !== 0 && vertical !== 0) {
+      const horizontalDistance = horizontal < 0 ? clientX : width - clientX;
+      const verticalDistance = vertical < 0 ? clientY : height - clientY;
+      if (horizontalDistance / width <= verticalDistance / height) {
+        return horizontal < 0 ? 'left' : 'right';
+      }
+      return vertical < 0 ? 'up' : 'down';
+    }
+    if (horizontal !== 0) return horizontal < 0 ? 'left' : 'right';
+    return vertical < 0 ? 'up' : 'down';
   }
 
   _handleKeyDown(event) {
@@ -87,6 +115,20 @@ export class Input {
     if (!this.enabled) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
 
+    const direction = (this.touchMode || event.pointerType === 'touch')
+      ? this._getTouchDirection(event.clientX, event.clientY)
+      : null;
+    if (direction) {
+      event.preventDefault();
+      this.touchDirections.set(event.pointerId, direction);
+      try {
+        this.canvas.setPointerCapture(event.pointerId);
+      } catch {
+        // Algunos navegadores no permiten capturar ratón sintético.
+      }
+      return;
+    }
+
     // Solo un dedo controla el joystick a la vez.
     if (this.joystick.active) return;
 
@@ -109,6 +151,12 @@ export class Input {
 
   _handlePointerMove(event) {
     if (!this.enabled) return;
+    if (this.touchDirections.has(event.pointerId)) {
+      event.preventDefault();
+      const nextDirection = this._getTouchDirection(event.clientX, event.clientY);
+      if (nextDirection) this.touchDirections.set(event.pointerId, nextDirection);
+      return;
+    }
     const joystick = this.joystick;
     if (!joystick.active || event.pointerId !== joystick.pointerId) return;
     event.preventDefault();
@@ -131,6 +179,15 @@ export class Input {
   }
 
   _handlePointerUp(event) {
+    if (this.touchDirections.has(event.pointerId)) {
+      this.touchDirections.delete(event.pointerId);
+      try {
+        this.canvas.releasePointerCapture(event.pointerId);
+      } catch {
+        // Ignorar si ya se liberó.
+      }
+      return;
+    }
     const joystick = this.joystick;
     if (!joystick.active) return;
     if (event.pointerId !== joystick.pointerId) return;
@@ -165,6 +222,29 @@ export class Input {
       const length = Math.hypot(x, y);
       x /= length;
       y /= length;
+    }
+
+    if (this.touchDirections.size > 0) {
+      x = 0;
+      y = 0;
+      for (const direction of this.touchDirections.values()) {
+        if (direction === 'left') x -= 1;
+        else if (direction === 'right') x += 1;
+        else if (direction === 'up') y -= 1;
+        else if (direction === 'down') y += 1;
+      }
+      if (x !== 0 || y !== 0) {
+        const length = Math.hypot(x, y);
+        x /= length;
+        y /= length;
+      }
+      this.axisX = x;
+      this.axisY = y;
+      if (Math.abs(x) > 0.08 || Math.abs(y) > 0.08) {
+        this.facingX = x;
+        this.facingY = y;
+      }
+      return;
     }
 
     if (this.joystick.active) {

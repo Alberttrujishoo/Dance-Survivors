@@ -30,13 +30,15 @@ El juego detecta dispositivos táctiles y equipos de gama baja para mantener el 
 - Fast path de dibujo para sprites sin rotación, evitando `save/restore` innecesarios.
 - Números de daño limitados y sin contorno en móvil.
 - `touch-action: none`, áreas seguras y joystick táctil flotante.
+- Controles por bordes en **vertical y horizontal**, con multitáctil para diagonales.
 
 ## Controles
 
 - **WASD / flechas:** mover.
 - **P / Esc:** pausa.
 - **M:** silenciar/activar audio.
-- **Móvil:** toca y arrastra sobre el campo de batalla para usar el joystick flotante.
+- **Móvil:** toca los **bordes izquierdo, derecho, arriba o abajo** para moverte en esa dirección. El **centro** sigue funcionando como joystick flotante. Puedes mantener dos dedos para diagonales.
+- Funciona en **vertical y horizontal**; el HUD y las zonas táctiles se adaptan al viewport.
 - El ataque siempre es automático.
 
 ## Modos de juego
