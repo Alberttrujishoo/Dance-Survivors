@@ -1,8 +1,8 @@
 # Dance Survivors — Ecos de la Noche
 
-![Dance Survivors — pantalla principal](assets/preview.png)
+![Dance Survivors — logo](assets/preview.png)
 
-**Dance Survivors** es un bullet heaven gótico con modo ritmo: importa tus canciones favoritas, conviértelas en fases y sobrevive a una horda que se mueve al compás. Las armas disparan en negras exactas, el personaje y los enemigos aceleran en cada beat y La Muerte aparece en el último tramo de cada pista.
+**Dance Survivors** es un bullet heaven gótico donde el ritmo dicta tu destino. Importa tu propia música, sobrevive a la horda al compás de cada beat y desafía a la Muerte.
 
 > La música no es el fondo. Es la que decide el peligro.
 
