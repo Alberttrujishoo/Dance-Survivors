@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#08070d" />
+  <meta name="description" content="Dance Survivors: bullet heaven gótico con modo ritmo. Cualquier canción se convierte en una fase; las armas disparan en beats enteros y la horda baila al pulso." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:site_name" content="Dance Survivors" />
+  <meta property="og:title" content="Dance Survivors — Ecos de la Noche" />
+  <meta property="og:description" content="Un bullet heaven gótico donde la música decide el peligro. Importa tus canciones, sobrevive a la horda y desafía a La Muerte en el último 20% de cada pista." />
+  <meta property="og:url" content="https://alberttrujishoo.github.io/Dance-Survivors/" />
+  <meta property="og:image" content="https://alberttrujishoo.github.io/Dance-Survivors/assets/preview.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="720" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Dance Survivors — Ecos de la Noche" />
+  <meta name="twitter:description" content="Un bullet heaven gótico donde la música decide el peligro. Importa tus canciones, sobrevive a la horda y desafía a La Muerte en el último 20% de cada pista." />
+  <meta name="twitter:image" content="https://alberttrujishoo.github.io/Dance-Survivors/assets/preview.png" />
+  <title>Dance Survivors — Ecos de la Noche</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a0812'/%3E%3Cpath d='M32 7l6 17 18 1-14 12 5 18-15-10-15 10 5-18L8 25l18-1z' fill='%23d8b45f'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" aria-label="Campo de batalla de Dance Survivors"></canvas>
+    <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- ===================== HUD DE PARTIDA ===================== -->
+    <section id="gameHud" class="hud is-hidden" aria-hidden="true">
+      <div class="hud-top">
+        <div class="xp-shell" aria-hidden="true">
+          <div id="xpFill" class="xp-fill"></div>
+          <div class="xp-gloss"></div>
+          <div class="xp-meta">
+            <span id="levelLabel" class="level-label">Nv. 1</span>
+            <span id="xpText" class="xp-text">0 / 17 XP</span>
+          </div>
+        </div>
+
+        <div class="hud-top-row">
+          <div class="run-stats">
+            <div class="run-stat"><span class="stat-icon">☠</span><span id="killLabel">0</span></div>
+            <div class="run-stat coin-stat"><span class="stat-icon">◉</span><span id="coinLabel">0</span></div>
+          </div>
+
+          <div id="timerBox" class="timer-box">
+            <span id="timerLabel" class="timer-label">00:00</span>
+            <span id="objectiveLabel" class="objective-label">Sobrevive a la noche</span>
+          </div>
+
+          <div class="top-actions">
+            <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pausar partida">Ⅱ</button>
+          </div>
+        </div>
+
+        <div id="bossBar" class="boss-bar" hidden>
+          <div class="boss-name-row">
+            <span id="bossName">Guardián de la Cripta</span>
+            <span id="bossHpText">100%</span>
+          </div>
+          <div class="boss-track"><div id="bossFill" class="boss-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="left-hud">
+          <div class="hero-line">
+            <div class="hero-medallion"><span id="heroInitial">M</span></div>
+            <div class="health-panel">
+              <div class="health-name-row">
+                <span id="heroName">Morgana</span>
+                <span id="hpText">110 / 110</span>
+              </div>
+              <div class="health-track"><div id="healthFill" class="health-fill"></div></div>
+            </div>
+          </div>
+          <div id="weaponSlots" class="slot-grid weapon-grid" aria-label="Armas equipadas"></div>
+          <div id="passiveSlots" class="slot-grid passive-grid" aria-label="Pasivas equipadas"></div>
+        </div>
+
+        <div class="bottom-tip" id="controlHint">
+          <span class="desktop-hint"><b>WASD</b> / <b>Flechas</b> para moverte · ataque automático · <b>P</b> pausa</span>
+          <span class="mobile-hint"><b>Toca y arrastra</b> para moverte · ataque automático</span>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <div id="comboBadge" class="combo-badge" hidden>
+        <strong id="comboValue">0</strong>
+        <span>COMBO</span>
+      </div>
+    </section>
+
+    <!-- ===================== BOTÓN DE AUDIO ===================== -->
+    <div class="audio-corner">
+      <button id="muteBtn" class="icon-btn audio-btn" type="button" aria-label="Silenciar audio" aria-pressed="false">
+        <span id="muteIcon">♪</span>
+      </button>
+    </div>
+
+    <!-- ===================== MENÚ PRINCIPAL ===================== -->
+    <section id="screenMain" class="screen is-active" aria-labelledby="mainTitle">
+      <div class="menu-vignette"></div>
+      <div class="main-panel">
+        <p class="eyebrow">Un bullet heaven de la vieja noche</p>
+        <h1 id="mainTitle" class="game-title"><span>Dance</span><em>Survivors</em></h1>
+        <p class="tagline">Las campanas han enmudecido. La horda ya está aquí.</p>
+
+        <div class="menu-wallet">
+          <span class="coin-glyph">◉</span>
+          <span id="menuCoins">0</span>
+          <span class="wallet-label">monedas eternas</span>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btnRhythm2" class="btn btn-primary btn-rhythm-hybrid" type="button">
+            <span class="btn-rune">✦</span> Modo Ritmo
+          </button>
+          <button id="btnPlay" class="btn btn-secondary" type="button">
+            <span class="btn-rune">♰</span> Modo Clásico
+          </button>
+          <button id="btnPowerups" class="btn btn-secondary" type="button">
+            <span class="btn-rune">✧</span> PowerUps permanentes
+          </button>
+        </div>
+
+        <div class="menu-controls">
+          <div><kbd>WASD</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd><span>Moverse</span></div>
+          <div><span class="auto-rune">✦</span><span>Ataque automático</span></div>
+          <div><kbd>P</kbd><kbd>Esc</kbd><span>Pausa</span></div>
+        </div>
+
+        <div class="menu-footer">
+          <span id="metaProgress">Reliquias 0 / 25</span>
+          <span class="version-tag">v1.0 · Canvas Edition</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SELECCIÓN DE PERSONAJE ===================== -->
+    <section id="screenCharacters" class="screen" aria-labelledby="charTitle">
+      <div class="screen-shell">
+        <header class="screen-header">
+          <button id="btnBackMenu" class="btn btn-ghost btn-back" type="button">‹ Volver</button>
+          <div class="header-copy">
+            <p class="eyebrow">La última vigilia</p>
+            <h2 id="charTitle">Elige tu cazador</h2>
+          </div>
+          <div class="header-wallet"><span class="coin-glyph">◉</span> <span id="charCoins">0</span></div>
+        </header>
+
+        <div class="duration-row">
+          <div class="duration-copy">
+            <span class="section-label">Duración de la vigilia</span>
+            <span id="durationHint" class="duration-hint">Una noche breve, perfecta para empezar.</span>
+          </div>
+          <div class="duration-picker" role="group" aria-label="Duración de la partida">
+            <button class="duration-btn is-selected" data-duration="15" type="button">15 min</button>
+            <button class="duration-btn" data-duration="30" type="button">30 min</button>
+          </div>
+        </div>
+
+        <div id="characterGrid" class="character-grid"></div>
+        <p class="swipe-hint">Desliza las cartas para conocer a los demás cazadores.</p>
+
+        <footer class="screen-footer">
+          <p class="footer-note">El ataque es automático. Tú decides hacia dónde caminar y qué poder abrazar.</p>
+          <button id="btnStartRun" class="btn btn-primary btn-start" type="button">Entrar en la noche <span>➜</span></button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ===================== POWERUPS PERMANENTES ===================== -->
+    <section id="screenPowerups" class="screen" aria-labelledby="powerupTitle">
+      <div class="screen-shell">
+        <header class="screen-header">
+          <button id="btnBackFromPowerups" class="btn btn-ghost btn-back" type="button">‹ Volver</button>
+          <div class="header-copy">
+            <p class="eyebrow">Sangre derramada, poder eterno</p>
+            <h2 id="powerupTitle">PowerUps permanentes</h2>
+          </div>
+          <div class="header-wallet"><span class="coin-glyph">◉</span> <span id="powerupCoins">0</span></div>
+        </header>
+
+        <p class="screen-intro">Invierte las monedas que sobrevivan a la noche. Las mejoras se conservan entre partidas y afectan a todos los cazadores.</p>
+        <div id="powerupGrid" class="powerup-grid"></div>
+        <footer class="screen-footer powerup-footer">
+          <p class="footer-note">También puedes ganar monedas rompiendo candelabros y saqueando cofres.</p>
+          <span id="powerupStatus" class="status-note"></span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ===================== MODO RITMO ===================== -->
+    <section id="screenRhythm" class="screen" aria-labelledby="rhythmTitle">
+      <div class="screen-shell rhythm-shell">
+        <header class="screen-header">
+          <button id="btnBackRhythm" class="btn btn-ghost btn-back" type="button">‹ Volver</button>
+          <div class="header-copy">
+            <p class="eyebrow">La música dicta la horda</p>
+            <h2 id="rhythmTitle">Modo Ritmo</h2>
+          </div>
+          <div class="header-wallet"><span class="track-glyph">♫</span> <span id="rhythmTrackCount">0 pistas</span></div>
+        </header>
+
+        <p id="rhythmIntro" class="screen-intro rhythm-intro">
+          Añade una o varias canciones. El juego analizará el audio completo antes de empezar,
+          convertirá compases y energía en oleadas y no volverás a elegir música entre niveles.
+          Las armas aparecen en el mapa y las mejoras se aplican solas, sin pausar la música.
+        </p>
+
+        <div class="rhythm-layout">
+          <section class="rhythm-panel rhythm-main-panel">
+            <div class="rhythm-panel-head">
+              <span class="rhythm-step">1</span>
+              <div>
+                <h3>Setlist de la partida</h3>
+                <p>El orden de esta lista es el orden de las pistas.</p>
+              </div>
+            </div>
+
+            <div class="rhythm-actions">
+              <input id="rhythmAudioInput" type="file" accept="audio/*,.mp3,.ogg,.wav,.m4a,.flac" multiple hidden />
+              <button id="btnRhythmAdd" class="btn btn-secondary" type="button">+ Añadir canciones</button>
+              <button id="btnRhythmDemo" class="btn btn-ghost" type="button">♫ Usar demo</button>
+              <button id="btnRhythmClear" class="btn btn-ghost" type="button">Vaciar</button>
+            </div>
+
+            <div id="rhythmTrackList" class="rhythm-track-list">
+              <div class="rhythm-empty">
+                <span>♫</span>
+                <p>Aún no hay canciones. Añade archivos de audio o usa la demo integrada.</p>
+              </div>
+            </div>
+
+            <div id="rhythmSummary" class="rhythm-summary"></div>
+          </section>
+
+          <aside class="rhythm-side">
+            <section class="rhythm-panel">
+              <div class="rhythm-panel-head">
+                <span class="rhythm-step">2</span>
+                <div>
+                  <h3>Cazador</h3>
+                  <p>La build se conserva entre pistas.</p>
+                </div>
+              </div>
+              <div id="rhythmCharacterPicker" class="rhythm-character-picker"></div>
+            </section>
+
+            <section class="rhythm-panel">
+              <div class="rhythm-panel-head">
+                <span class="rhythm-step">3</span>
+                <div>
+                  <h3>Intensidad</h3>
+                  <p>Multiplica la dificultad generada por la música.</p>
+                </div>
+              </div>
+              <div id="rhythmDifficultyPicker" class="rhythm-difficulty"></div>
+            </section>
+          </aside>
+        </div>
+
+        <footer class="screen-footer rhythm-footer">
+          <p class="footer-note">
+            El audio se analiza en tu dispositivo. No se sube ningún archivo.
+            Las canciones importadas se conservan en memoria hasta recargar la página.
+          </p>
+          <button id="btnStartRhythm" class="btn btn-primary btn-start" type="button">Analizar setlist y jugar</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ===================== PREPARACIÓN MUSICAL ===================== -->
+    <section id="screenPreparing" class="screen preparing-screen" aria-labelledby="prepTitle">
+      <div class="prep-shell">
+        <p class="eyebrow">El ritual está escuchando</p>
+        <h2 id="prepTitle">Preparando la noche</h2>
+        <p id="prepTrackName" class="prep-track-name">Analizando pista...</p>
+
+        <div class="prep-viz" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="prep-bar"><div id="prepProgress" class="prep-progress"></div></div>
+        <div class="prep-meta">
+          <span id="prepPercent">0%</span>
+          <span id="prepStage">Esperando audio...</span>
+        </div>
+        <p id="prepDetail" class="prep-detail">Decodificando y midiendo energía, beats y compases.</p>
+        <button id="btnCancelPrep" class="btn btn-danger" type="button">Cancelar</button>
+      </div>
+    </section>
+
+    <!-- ===================== PAUSA ===================== -->
+    <section id="screenPause" class="screen" aria-labelledby="pauseTitle">
+      <div class="modal-panel pause-panel">
+        <p class="eyebrow">El tiempo se detiene</p>
+        <h2 id="pauseTitle">Pausa</h2>
+        <div id="pauseStats" class="pause-stats"></div>
+        <div class="modal-actions">
+          <button id="btnResume" class="btn btn-primary" type="button">Continuar</button>
+          <button id="btnPauseAudio" class="btn btn-secondary" type="button">Silenciar audio</button>
+          <button id="btnAbandon" class="btn btn-danger" type="button">Abandonar partida</button>
+        </div>
+        <p class="small-print">Las monedas recogidas se guardan al abandonar.</p>
+      </div>
+    </section>
+
+    <!-- ===================== SUBIDA DE NIVEL ===================== -->
+    <section id="screenLevelup" class="screen levelup-screen" aria-labelledby="levelupTitle">
+      <div class="levelup-glow"></div>
+      <div class="levelup-shell">
+        <header class="levelup-header">
+          <p class="eyebrow">La noche te ofrece un don</p>
+          <h2 id="levelupTitle">Subida de nivel</h2>
+          <p id="levelupSubtitle" class="levelup-subtitle">Elige una bendición</p>
+        </header>
+        <div id="levelChoices" class="choice-grid"></div>
+        <p class="levelup-help">Haz clic o toca una carta. La partida continúa al elegir.</p>
+      </div>
+    </section>
+
+    <!-- ===================== COFRE ===================== -->
+    <section id="screenChest" class="screen chest-screen" aria-labelledby="chestTitle">
+      <div class="chest-shell">
+        <p class="eyebrow">Un regalo de la cripta</p>
+        <h2 id="chestTitle">Cofre de tesoro</h2>
+        <div class="chest-stage">
+          <div id="chestArt" class="chest-art" aria-hidden="true">
+            <div class="chest-lid"></div>
+            <div class="chest-body"><span class="chest-lock">✦</span></div>
+            <div class="chest-shine"></div>
+          </div>
+          <div id="chestReels" class="chest-reels" aria-hidden="true">
+            <div class="reel"><span id="reel0">✦</span></div>
+            <div class="reel"><span id="reel1">✧</span></div>
+            <div class="reel"><span id="reel2">✦</span></div>
+          </div>
+        </div>
+        <div id="chestResult" class="chest-result" hidden>
+          <span id="chestRewardTag" class="reward-tag">Evolución</span>
+          <img id="chestRewardIcon" alt="" hidden />
+          <h3 id="chestRewardName">Lágrima de Sangre</h3>
+          <p id="chestRewardText">El látigo despierta su verdadera sed.</p>
+          <div id="chestCoins" class="chest-coins">+0 monedas</div>
+        </div>
+        <button id="btnCloseChest" class="btn btn-primary chest-continue" type="button" disabled>Continuar</button>
+      </div>
+    </section>
+
+    <!-- ===================== FIN DE PARTIDA ===================== -->
+    <section id="screenEnd" class="screen" aria-labelledby="endTitle">
+      <div class="modal-panel end-panel">
+        <p id="endEyebrow" class="eyebrow">La noche reclama tu nombre</p>
+        <h2 id="endTitle">Has caído</h2>
+        <p id="endSubtitle" class="end-subtitle">Pero tu oro vivirá otra noche.</p>
+        <div id="endStats" class="end-stats"></div>
+        <div id="endRewards" class="end-rewards"></div>
+        <div class="modal-actions">
+          <button id="btnRetry" class="btn btn-primary" type="button">Intentarlo de nuevo</button>
+          <button id="btnEndMenu" class="btn btn-secondary" type="button">Menú principal</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="rotateHint" class="rotate-hint">Gira tu dispositivo para ver mejor el campo de batalla.</div>
+  </div>
+
+  <noscript>Este juego necesita JavaScript activado para despertar a la noche.</noscript>
+  <script src="src/rhythm/visualex/utils.js"></script>
+  <script src="src/rhythm/visualex/scenes.js"></script>
+  <script src="src/rhythm/visualex/demo.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

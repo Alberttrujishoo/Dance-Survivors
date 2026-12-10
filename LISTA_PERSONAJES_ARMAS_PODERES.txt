@@ -1,0 +1,1083 @@
+﻿================================================================================
+ DANCE SURVIVORS - LISTA MAESTRA DE CONTENIDO
+ Archivo de referencia para consultar, renombrar y ampliar el juego
+================================================================================
+
+Este archivo es SOLO documentación. No se ejecuta ni afecta al juego.
+Puedes abrirlo y editarlo con el Bloc de notas.
+
+CONSEJO: usa Ctrl+F para buscar un ID o un nombre.
+
+--------------------------------------------------------------------------------
+ 1. ARCHIVOS QUE DEBES EDITAR
+--------------------------------------------------------------------------------
+
+Personajes:
+  src/config/characters.js
+
+Armas, pasivas y evoluciones:
+  src/config/weapons.js
+
+PowerUps permanentes (los que se compran con monedas):
+  src/config/powerups.js
+
+Enemigos, jefes, títulos de jefes y tablas de aparición:
+  src/config/enemies.js
+
+Textos generales de la interfaz, título del juego y pantallas:
+  index.html
+
+Estilos, colores y tamaños:
+  style.css
+
+Lógica del juego (normalmente NO hace falta tocar):
+  src/game/Game.js
+
+IMPORTANTE:
+- El "ID interno" es el nombre técnico que usa el código.
+- El "Nombre visible" es el texto que ve el jugador. Puedes cambiarlo libremente.
+- Si cambias un ID interno, debes actualizar TODAS las referencias a ese ID.
+- Usa siempre comillas simples para los textos de los archivos .js:
+  name: 'Nuevo nombre',
+- Respeta las comas, llaves y corchetes.
+- Haz una copia de seguridad antes de editar.
+
+
+================================================================================
+ 2. PERSONAJES DISPONIBLES
+================================================================================
+
+--------------------------------------------------------------------------------
+ 2.1 MORGANA
+--------------------------------------------------------------------------------
+ID interno:              morgana
+Nombre visible:          Morgana
+Título:                  La Azotadora
+Arma inicial:            Látigo (id: whip)
+Sprite opcional:         assets/sprites/morgana.png
+Color de retrato:        rgba(137, 51, 90, 0.36)
+Vida máxima:             125
+Velocidad:               104
+Daño (might):            x1.08
+Área:                    x1.02
+Recarga (cooldown):      x1.00
+Proyectiles extra:       0
+Imán:                    x1.00
+Experiencia (growth):    x1.00
+Descripción:
+  Una cazadora de sangre noble que convierte cada golpe en una sentencia.
+  Resistente y brutal.
+
+--------------------------------------------------------------------------------
+ 2.2 ARCANO
+--------------------------------------------------------------------------------
+ID interno:              arcano
+Nombre visible:          Arcano
+Título:                  El Último Lector
+Arma inicial:            Varita Mágica (id: magicWand)
+Sprite opcional:         assets/sprites/arcano.png
+Color de retrato:        rgba(62, 104, 158, 0.42)
+Vida máxima:             104
+Velocidad:               101
+Daño (might):            x0.96
+Área:                    x1.10
+Recarga (cooldown):      x0.90
+Proyectiles extra:       0
+Imán:                    x1.10
+Experiencia (growth):    x1.12
+Descripción:
+  Expulsado de la orden por leer libros que respondían.
+  Su magia busca siempre el corazón más cercano.
+
+--------------------------------------------------------------------------------
+ 2.3 KAEL
+--------------------------------------------------------------------------------
+ID interno:              kael
+Nombre visible:          Kael
+Título:                  Sombra del Camino
+Arma inicial:            Cuchillo (id: knife)
+Sprite opcional:         assets/sprites/kael.png
+Color de retrato:        rgba(50, 122, 96, 0.36)
+Vida máxima:             112
+Velocidad:               118
+Daño (might):            x0.96
+Área:                    x0.96
+Recarga (cooldown):      x1.03
+Proyectiles extra:       0
+Imán:                    x0.95
+Experiencia (growth):    x1.05
+Descripción:
+  Nadie recuerda su rostro; solo el brillo de sus cuchillos.
+  Rápido, frágil y siempre un paso por delante.
+
+--------------------------------------------------------------------------------
+ 2.4 VESPER
+--------------------------------------------------------------------------------
+ID interno:              vesper
+Nombre visible:          Vesper
+Título:                  La Coreógrafa
+Arma inicial:            Rayo en Cadena (id: chainLightning)
+Sprite opcional:         assets/sprites/vesper.png
+Color de retrato:        rgba(92, 62, 146, 0.42)
+Vida máxima:             100
+Velocidad:               108
+Daño (might):            x0.98
+Área:                    x1.14
+Recarga (cooldown):      x0.94
+Proyectiles extra:       0
+Imán:                    x1.08
+Experiencia (growth):    x1.08
+Descripción:
+  Dirige la horda como una orquesta desafinada.
+  Su batuta convierte cada chispa en un relámpago.
+
+--------------------------------------------------------------------------------
+ 2.5 CÓMO AÑADIR UN PERSONAJE EXTRA
+--------------------------------------------------------------------------------
+1. Abre src/config/characters.js.
+2. Copia un bloque de personaje completo.
+3. Pégalo antes del cierre final "];".
+4. Cambia el id por uno nuevo, único, sin espacios ni acentos.
+5. Cambia name, title y description.
+6. Asigna un startingWeapon que exista en src/config/weapons.js.
+7. Ajusta los ocho valores de stats y los valores de statBars.
+8. Si quieres un sprite propio, guarda un PNG en assets/sprites/
+   y escribe su ruta en spritePath.
+9. Si no existe el PNG, el juego dibuja un sprite procedural automáticamente.
+10. Guarda y recarga con Ctrl+F5.
+
+PLANTILLA PARA COPIAR Y PEGAR:
+
+  {
+    id: 'nuevoCazador',
+    name: 'Nuevo Cazador',
+    title: 'El Recién Llegado',
+    description: 'Una descripción breve del personaje.',
+    spritePath: 'assets/sprites/nuevoCazador.png',
+    portraitTint: 'rgba(90, 120, 80, 0.35)',
+    startingWeapon: 'magicWand',
+    stats: {
+      maxHp: 110,
+      moveSpeed: 105,
+      might: 1.0,
+      area: 1.0,
+      cooldown: 1.0,
+      amount: 0,
+      magnet: 1.0,
+      growth: 1.0,
+    },
+    statBars: {
+      Vida: 0.6,
+      Poder: 0.6,
+      Velocidad: 0.6,
+      Suerte: 0.6,
+    },
+  },
+
+CAMPOS:
+- id: identificador único. No cambiar el de un personaje existente salvo que
+  sepas actualizar todas sus referencias.
+- name: nombre visible en las cartas y el HUD.
+- title: subtítulo visible.
+- description: texto de la carta de selección.
+- spritePath: ruta opcional. Puede ser '' si no hay imagen.
+- portraitTint: color de fondo del retrato. Opcional, pero recomendado.
+- startingWeapon: debe coincidir con el id de un arma existente.
+- stats.maxHp: vida absoluta.
+- stats.moveSpeed: velocidad absoluta en píxeles por segundo.
+- stats.might: multiplicador de daño.
+- stats.area: multiplicador de tamaño de áreas.
+- stats.cooldown: multiplicador de espera. MENOR = ataca más rápido.
+- stats.amount: proyectiles/impactos extra.
+- stats.magnet: multiplicador del radio de recogida.
+- stats.growth: multiplicador de experiencia obtenida.
+- statBars: barras decorativas de la carta. Debe existir.
+
+El orden de los bloques dentro de CHARACTERS determina el orden de las cartas.
+
+
+================================================================================
+ 3. ARMAS DISPONIBLES
+================================================================================
+
+RESUMEN GENERAL:
+
+ID interno   Nombre visible    Comportamiento   Evolución             Pasiva requerida
+whip         Látigo            whip             Lágrima de Sangre     Corazón Negro
+magicWand    Varita Mágica     wand             Varita Sagrada        Tomo Vacío
+knife        Cuchillo          knife            Mil Filos             Brazalete
+garlic       Ajo               garlic           Devorador de Almas    Espinaca
+kingBible    Biblia del Rey    bible            Vísperas Profanas     Duplicador
+axe          Hacha             axe              Espiral de Muerte     Imán
+boomerang    Bumerán de Ceniza boomerang         Eco Devorador         Brazalete
+chainLightning Rayo en Cadena  chain            Tormenta de Almas     Tomo Vacío
+drone        Cuervo Autómata   drone            Legión de Cuervos     Duplicador
+aegis        Escudo de Ánimas  shield           Bastión Espectral     Corazón Negro
+laser        Láser de Éter     laser            Rayo Estelar          Espinaca
+zone         Estigma           zone             Marea Negra           Imán
+summon       Sabueso Espectral summon           Cacería Salvaje       Brazalete
+ricochet     Dardo Rebelde     ricochet         Aguja del Caos        Duplicador
+
+REGLAS:
+- Cada arma debe tener exactamente 8 entradas en levels.
+- La primera entrada de levels es el nivel 1.
+- Para renombrar un arma, cambia solo su "name" (y "description" si quieres).
+- No cambies "id" salvo que actualices el startingWeapon de los personajes,
+  las referencias de evolución y cualquier código que use ese id.
+- "behavior" debe ser uno de: whip, wand, knife, garlic, bible, axe,
+  boomerang, chain, drone, shield, laser, zone, summon, ricochet.
+  Para un comportamiento totalmente nuevo hay que añadir código en Game.js.
+- "icon" debe ser una clave de icono existente. Si no existe, se usará un
+  icono de corazón de respaldo. Iconos actuales: icon_whip, icon_wand,
+  icon_knife, icon_garlic, icon_bible, icon_axe y sus versiones evolucionadas,
+  más icon_boomerang, icon_chain, icon_drone, icon_aegis, icon_laser,
+  icon_zone, icon_summon, icon_ricochet y sus evoluciones.
+
+--------------------------------------------------------------------------------
+ 3.1 LÁTIGO
+--------------------------------------------------------------------------------
+ID interno:              whip
+Nombre visible:          Látigo
+Icono:                   icon_whip
+Comportamiento:          whip
+Arma inicial de:         Morgana
+Descripción:
+  Un golpe horizontal amplio que corta la primera línea de la horda.
+
+Estadísticas base:
+  Daño 16 | Recarga 1,00 s | Cantidad 1 | Área 1,00
+  Radio 112 | Duración 0,18 s | Empuje 46
+
+Niveles:
+  Nv. 1  Golpe frontal amplio.
+  Nv. 2  +4 Daño · también golpea detrás
+  Nv. 3  +5 Daño · +12% Área
+  Nv. 4  +5 Daño · -0,08 s Recarga
+  Nv. 5  +6 Daño · +12% Área
+  Nv. 6  +7 Daño · -0,08 s Recarga
+  Nv. 7  +8 Daño · +12% Área
+  Nv. 8  +10 Daño · +15% Área
+
+EVOLUCIÓN:
+  Nombre visible:        Lágrima de Sangre
+  ID interno:            bloodyTear
+  Icono:                 icon_bloodyTear
+  Pasiva requerida:      Corazón Negro (id: hollowHeart)
+  Requisito:             Látigo a Nv. 8 + pasiva equipada + cofre de jefe
+  Efecto especial:       Roba vida con cada impacto y golpea también detrás.
+  Descripción:
+    El látigo bebe de sus víctimas y restaura vida con cada impacto.
+
+--------------------------------------------------------------------------------
+ 3.2 VARITA MÁGICA
+--------------------------------------------------------------------------------
+ID interno:              magicWand
+Nombre visible:          Varita Mágica
+Icono:                   icon_wand
+Comportamiento:          wand
+Arma inicial de:         Arcano
+Descripción:
+  Dispara saetas mágicas hacia el enemigo más cercano.
+
+Estadísticas base:
+  Daño 10 | Recarga 0,85 s | Cantidad 1 | Área 0,85
+  Velocidad 460 | Radio 7 | Duración 1,50 s | Empuje 12
+
+Niveles:
+  Nv. 1  Persigue al enemigo más cercano.
+  Nv. 2  +3 Daño
+  Nv. 3  +3 Daño · -0,06 s Recarga
+  Nv. 4  +1 Proyectil
+  Nv. 5  +3 Daño · +80 Velocidad
+  Nv. 6  +3 Daño · -0,06 s Recarga
+  Nv. 7  +3 Daño · +10% Área
+  Nv. 8  +1 Proyectil · +4 Daño
+
+EVOLUCIÓN:
+  Nombre visible:        Varita Sagrada
+  ID interno:            holyWand
+  Icono:                 icon_holyWand
+  Pasiva requerida:      Tomo Vacío (id: emptyTome)
+  Requisito:             Varita a Nv. 8 + pasiva equipada + cofre de jefe
+  Efecto especial:       Los proyectiles persiguen enemigos y perforan.
+  Descripción:
+    Las saetas consagradas buscan solas y atraviesan la oscuridad.
+
+--------------------------------------------------------------------------------
+ 3.3 CUCHILLO
+--------------------------------------------------------------------------------
+ID interno:              knife
+Nombre visible:          Cuchillo
+Icono:                   icon_knife
+Comportamiento:          knife
+Arma inicial de:         Kael
+Descripción:
+  Lanza cuchillos en la dirección en la que te mueves.
+
+Estadísticas base:
+  Daño 9 | Recarga 0,40 s | Cantidad 1 | Área 0,80
+  Velocidad 550 | Radio 5 | Perforación 1 | Duración 0,90 s
+
+Niveles:
+  Nv. 1  Ráfaga rápida en tu dirección.
+  Nv. 2  +2 Daño
+  Nv. 3  +2 Daño · -0,03 s Recarga
+  Nv. 4  +1 Proyectil
+  Nv. 5  +3 Daño · +80 Velocidad
+  Nv. 6  +3 Daño · -0,04 s Recarga
+  Nv. 7  +3 Daño · +1 Perforación
+  Nv. 8  +1 Proyectil · +4 Daño
+
+EVOLUCIÓN:
+  Nombre visible:        Mil Filos
+  ID interno:            thousandEdge
+  Icono:                 icon_thousandEdge
+  Pasiva requerida:      Brazalete (id: bracers)
+  Requisito:             Cuchillo a Nv. 8 + pasiva equipada + cofre de jefe
+  Efecto especial:       Perforación infinita.
+  Descripción:
+    Una tormenta de hojas invisibles que no se detiene ante nada.
+
+--------------------------------------------------------------------------------
+ 3.4 AJO
+--------------------------------------------------------------------------------
+ID interno:              garlic
+Nombre visible:          Ajo
+Icono:                   icon_garlic
+Comportamiento:          garlic
+Arma inicial de:         Ninguno (se obtiene durante la partida)
+Descripción:
+  Un aura pestilente daña y empuja a todo lo que se acerca.
+
+Estadísticas base:
+  Daño 6 | Recarga 0,62 s | Área 1,00
+  Radio 76 | Duración 0,22 s | Empuje 36
+
+Niveles:
+  Nv. 1  Aura circular a tu alrededor.
+  Nv. 2  +2 Daño
+  Nv. 3  +2 Daño · +8% Área
+  Nv. 4  +2 Daño · -0,04 s Recarga
+  Nv. 5  +3 Daño · +10% Área
+  Nv. 6  +3 Daño · +10% Área
+  Nv. 7  +4 Daño · -0,05 s Recarga
+  Nv. 8  +5 Daño · +15% Área
+
+EVOLUCIÓN:
+  Nombre visible:        Devorador de Almas
+  ID interno:            soulEater
+  Icono:                 icon_soulEater
+  Pasiva requerida:      Espinaca (id: spinach)
+  Requisito:             Ajo a Nv. 8 + pasiva equipada + cofre de jefe
+  Efecto especial:       Roba vida con el aura.
+  Descripción:
+    El aura consume la esencia de los caídos y te devuelve vida.
+
+--------------------------------------------------------------------------------
+ 3.5 BIBLIA DEL REY
+--------------------------------------------------------------------------------
+ID interno:              kingBible
+Nombre visible:          Biblia del Rey
+Icono:                   icon_bible
+Comportamiento:          bible
+Arma inicial de:         Ninguno (se obtiene durante la partida)
+Descripción:
+  Libros espectrales orbitan a tu alrededor y trituran la horda.
+
+Estadísticas base:
+  Daño 12 | Recarga 2,75 s | Cantidad 1 | Área 1,00
+  Radio orbital 86 | Duración 2,70 s | Velocidad orbital 2,3
+  Radio de impacto 9 | Intervalo de golpe 0,34 s | Empuje 15
+
+Niveles:
+  Nv. 1  Un tomo orbita a tu alrededor.
+  Nv. 2  +3 Daño
+  Nv. 3  +0,3 s Duración
+  Nv. 4  +0,3 Velocidad orbital
+  Nv. 5  +1 Libro
+  Nv. 6  +3 Daño · +0,3 s Duración
+  Nv. 7  +4 Daño · +12 Radio
+  Nv. 8  +1 Libro · +0,3 s Duración
+
+EVOLUCIÓN:
+  Nombre visible:        Vísperas Profanas
+  ID interno:            unholyVespers
+  Icono:                 icon_unholyVespers
+  Pasiva requerida:      Duplicador (id: duplicator)
+  Requisito:             Biblia a Nv. 8 + pasiva equipada + cofre de jefe
+  Efecto especial:       Los libros orbitan de forma permanente.
+  Descripción:
+    Los libros no vuelven al estante: orbitan para siempre.
+
+--------------------------------------------------------------------------------
+ 3.6 HACHA
+--------------------------------------------------------------------------------
+ID interno:              axe
+Nombre visible:          Hacha
+Icono:                   icon_axe
+Comportamiento:          axe
+Arma inicial de:         Ninguno (se obtiene durante la partida)
+Descripción:
+  Un hacha pesada vuela en arco y atraviesa varias filas.
+
+Estadísticas base:
+  Daño 28 | Recarga 2,00 s | Cantidad 1 | Área 0,90
+  Velocidad 280 | Perforación 4 | Radio 12 | Duración 2,40 s
+  Gravedad 690 | Impulso vertical 430 | Empuje 55
+
+Niveles:
+  Nv. 1  Lanzamiento en arco. Alto daño.
+  Nv. 2  +6 Daño
+  Nv. 3  +1 Hacha · +30 Velocidad
+  Nv. 4  +6 Daño · -0,1 s Recarga
+  Nv. 5  +8 Daño · +10% Área
+  Nv. 6  +1 Hacha
+  Nv. 7  +8 Daño · +10% Área
+  Nv. 8  +10 Daño · -0,15 s Recarga
+
+EVOLUCIÓN:
+  Nombre visible:        Espiral de Muerte
+  ID interno:            deathSpiral
+  Icono:                 icon_deathSpiral
+  Pasiva requerida:      Imán (id: magnet)
+  Requisito:             Hacha a Nv. 8 + pasiva equipada + cofre de jefe
+  Efecto especial:       Las hachas salen en espiral y perforan sin límite.
+  Descripción:
+    Las hachas giran en espirales imposibles y nunca pierden el filo.
+
+--------------------------------------------------------------------------------
+ 3.7 BUMERÁN DE CENIZA
+--------------------------------------------------------------------------------
+ID interno:              boomerang
+Nombre visible:          Bumerán de Ceniza
+Icono:                   icon_boomerang
+Comportamiento:          boomerang
+Descripción:
+  Vuela en arco, atraviesa la horda y vuelve a tu mano para cortar de nuevo.
+Estadísticas base:
+  Daño 18 | Recarga 1,40 s | Cantidad 1 | Área 0,95
+  Velocidad 390 | Perforación 4 | Radio 11 | Duración 1,9 s
+  Retorno 560 | Alcance 360 | Empuje 24
+EVOLUCIÓN:
+  Eco Devorador (id: ashenEcho) · pasiva Brazalete
+  Perforación infinita y retorno más rápido.
+
+--------------------------------------------------------------------------------
+ 3.8 RAYO EN CADENA
+--------------------------------------------------------------------------------
+ID interno:              chainLightning
+Nombre visible:          Rayo en Cadena
+Icono:                   icon_chain
+Comportamiento:          chain
+Descripción:
+  Un relámpago salta entre enemigos cercanos y pierde fuerza con cada salto.
+Estadísticas base:
+  Daño 15 | Recarga 1,70 s | Saltos 3 | Alcance 230 | Caída 0,74
+EVOLUCIÓN:
+  Tormenta de Almas (id: soulStorm) · pasiva Tomo Vacío
+  Más saltos, más alcance y recarga reducida.
+
+--------------------------------------------------------------------------------
+ 3.9 CUERVO AUTÓMATA
+--------------------------------------------------------------------------------
+ID interno:              drone
+Nombre visible:          Cuervo Autómata
+Icono:                   icon_drone
+Comportamiento:          drone
+Descripción:
+  Un cuervo de relojería orbita a tu alrededor y dispara saetas por su cuenta.
+Estadísticas base:
+  Daño 9 | Recarga 2,60 s | Cantidad 1 | Duración 8 s
+  Radio orbital 74 | Cadencia 0,80 s | Velocidad de saeta 430
+EVOLUCIÓN:
+  Legión de Cuervos (id: murderOfCrows) · pasiva Duplicador
+  Más cuervos, más duración y cadencia más rápida.
+
+--------------------------------------------------------------------------------
+ 3.10 ESCUDO DE ÁNIMAS
+--------------------------------------------------------------------------------
+ID interno:              aegis
+Nombre visible:          Escudo de Ánimas
+Icono:                   icon_aegis
+Comportamiento:          shield
+Descripción:
+  Escudos espectrales orbitan y bloquean el avance enemigo y los proyectiles hostiles.
+Estadísticas base:
+  Daño 10 | Recarga 3,20 s | Cantidad 2 | Duración 4,2 s
+  Radio orbital 62 | Intervalo 0,40 s | Reducción de daño 18%
+EVOLUCIÓN:
+  Bastión Espectral (id: spectralBastion) · pasiva Corazón Negro
+  Más escudos, más reducción y órbita más amplia.
+
+--------------------------------------------------------------------------------
+ 3.11 LÁSER DE ÉTER
+--------------------------------------------------------------------------------
+ID interno:              laser
+Nombre visible:          Láser de Éter
+Icono:                   icon_laser
+Comportamiento:          laser
+Descripción:
+  Un haz perforante barre la horda. Tras tres descargas, el arma ventila.
+Estadísticas base:
+  Daño 10 | Recarga 2,20 s | Duración 0,40 s
+  Longitud 520 | Ancho 14 | Tick 0,08 s | Ventila tras 3 disparos
+EVOLUCIÓN:
+  Rayo Estelar (id: starfall) · pasiva Espinaca
+  Haz más largo, ancho y contundente.
+
+--------------------------------------------------------------------------------
+ 3.12 ESTIGMA
+--------------------------------------------------------------------------------
+ID interno:              zone
+Nombre visible:          Estigma
+Icono:                   icon_zone
+Comportamiento:          zone
+Descripción:
+  Marca el suelo con una herida ritual que corroe a todo lo que la pisa.
+Estadísticas base:
+  Daño 7 | Recarga 2,60 s | Cantidad 1 | Radio 88
+  Duración 3,4 s | Intervalo 0,45 s | Empuje 10
+EVOLUCIÓN:
+  Marea Negra (id: blackMire) · pasiva Imán
+  Zonas más grandes, duraderas y numerosas.
+
+--------------------------------------------------------------------------------
+ 3.13 SABUESO ESPECTRAL
+--------------------------------------------------------------------------------
+ID interno:              summon
+Nombre visible:          Sabueso Espectral
+Icono:                   icon_summon
+Comportamiento:          summon
+Descripción:
+  Invoca un sabueso de niebla que persigue y desgarra a los enemigos.
+Estadísticas base:
+  Daño 16 | Recarga 3,40 s | Cantidad 1 | Duración 5 s
+  Velocidad 265 | Radio 13 | Intervalo 0,55 s | Empuje 26
+EVOLUCIÓN:
+  Cacería Salvaje (id: wildHunt) · pasiva Brazalete
+  Más sabuesos, más rápidos y más duraderos.
+
+--------------------------------------------------------------------------------
+ 3.14 DARDO REBELDE
+--------------------------------------------------------------------------------
+ID interno:              ricochet
+Nombre visible:          Dardo Rebelde
+Icono:                   icon_ricochet
+Comportamiento:          ricochet
+Descripción:
+  Un dardo que rebota de enemigo en enemigo buscando el siguiente blanco.
+Estadísticas base:
+  Daño 12 | Recarga 1,30 s | Cantidad 1 | Rebotes 4
+  Velocidad 480 | Perforación 2 | Duración 2,2 s
+EVOLUCIÓN:
+  Aguja del Caos (id: chaosNeedle) · pasiva Duplicador
+  Más rebotes, perforación y proyectiles.
+
+--------------------------------------------------------------------------------
+ 3.15 CÓMO AÑADIR UN ARMA EXTRA
+--------------------------------------------------------------------------------
+1. Abre src/config/weapons.js.
+2. Copia un bloque de arma completo dentro de WEAPONS.
+3. Usa un id nuevo y único.
+4. Mantén exactamente 8 objetos dentro de levels.
+5. Reutiliza un behavior existente si quieres evitar tocar código:
+   whip, wand, knife, garlic, bible, axe, boomerang, chain, drone, shield,
+   laser, zone, summon o ricochet.
+6. Puedes reutilizar un icono existente o crear un icono nuevo en
+   src/engine/assets.js.
+7. Si el arma debe ser inicial, pon su id en startingWeapon de un personaje.
+8. El arma aparecerá automáticamente en las cartas de subida de nivel si hay
+   un espacio libre de arma.
+9. Si quieres una evolución, añade el bloque evolution y enlaza una pasiva
+   existente en "passive".
+
+PLANTILLA MÍNIMA DE ARMA NUEVA:
+
+  {
+    id: 'nuevaArma',
+    name: 'Nueva Arma',
+    icon: 'icon_wand',
+    kind: 'Proyectil dirigido',
+    description: 'Descripción del arma.',
+    behavior: 'wand',
+    base: {
+      damage: 8,
+      cooldown: 1.0,
+      amount: 1,
+      area: 1,
+      speed: 450,
+      pierce: 0,
+      radius: 7,
+      duration: 1.4,
+      knockback: 10,
+    },
+    levels: [
+      { label: 'Nivel 1.', mods: {} },
+      { label: '+2 Daño', mods: { damage: 2 } },
+      { label: '+2 Daño · -0,05 s Recarga', mods: { damage: 2, cooldown: -0.05 } },
+      { label: '+1 Proyectil', mods: { amount: 1 } },
+      { label: '+3 Daño', mods: { damage: 3 } },
+      { label: '+3 Daño · +10% Área', mods: { damage: 3, area: 0.1 } },
+      { label: '+4 Daño · +60 Velocidad', mods: { damage: 4, speed: 60 } },
+      { label: '+5 Daño · +1 Proyectil', mods: { damage: 5, amount: 1 } },
+    ],
+  },
+
+NOTA: un comportamiento nuevo (por ejemplo, un rayo que rebota) requiere
+añadir su rama en Game.updateWeapons() y su método de disparo en Game.js.
+
+
+================================================================================
+ 4. PASIVAS DISPONIBLES
+================================================================================
+
+ID interno    Nombre visible   Icono                 Efecto por nivel        Niveles
+spinach       Espinaca         icon_spinach          +10% Daño               8
+emptyTome     Tomo Vacío       icon_tome             -5% Recarga             8
+bracers       Brazalete        icon_bracers          +10% Vel. proyectil     8
+hollowHeart   Corazón Negro    icon_heart            +20 Vida máxima         8
+duplicator    Duplicador       icon_duplicator       +1 Proyectil            8
+magnet        Imán             icon_magnetPassive    +30% Radio de recogida  8
+
+DETALLE:
+- Espinaca: aumenta el daño de todas las armas un 10% por nivel.
+- Tomo Vacío: reduce la recarga un 5% por nivel (se acumula).
+- Brazalete: aumenta la velocidad de los proyectiles un 10% por nivel.
+- Corazón Negro: añade 20 de vida máxima por nivel.
+- Duplicador: añade 1 proyectil por nivel. Es muy potente.
+- Imán: aumenta el radio de recogida un 30% por nivel.
+
+EVOLUCIONES VINCULADAS:
+- Corazón Negro -> Lágrima de Sangre (Látigo) y Bastión Espectral (Escudo)
+- Tomo Vacío -> Varita Sagrada (Varita) y Tormenta de Almas (Rayo)
+- Brazalete -> Mil Filos (Cuchillo), Eco Devorador (Bumerán) y Cacería Salvaje (Sabueso)
+- Espinaca -> Devorador de Almas (Ajo) y Rayo Estelar (Láser)
+- Duplicador -> Vísperas Profanas (Biblia), Legión de Cuervos (Cuervo) y Aguja del Caos (Dardo)
+- Imán -> Espiral de Muerte (Hacha) y Marea Negra (Estigma)
+
+CÓMO AÑADIR UNA PASIVA EXTRA:
+1. Abre src/config/weapons.js.
+2. Copia un bloque de PASSIVES.
+3. Usa un id nuevo.
+4. Escribe 8 textos en levels.
+5. Asigna un icono existente o crea uno nuevo.
+6. IMPORTANTE: además de añadir la ficha, hay que programar su efecto.
+   El efecto real se aplica en la función getPassiveBonuses() del mismo
+   archivo. Los acumuladores disponibles son:
+     result.might
+     result.cooldownReduction
+     result.projectileSpeed
+     result.maxHp
+     result.amount
+     result.magnet
+   Ejemplo para una pasiva nueva que dé +5% de daño por nivel:
+     if (passive.id === 'nuevoId') result.might += 0.05 * level;
+
+PLANTILLA DE PASIVA NUEVA:
+
+  {
+    id: 'nuevaPasiva',
+    name: 'Nueva Pasiva',
+    icon: 'icon_spinach',
+    description: 'Descripción de la pasiva.',
+    stat: 'might',
+    unit: '%',
+    levels: [
+      '+5% Daño', '+5% Daño', '+5% Daño', '+5% Daño',
+      '+5% Daño', '+5% Daño', '+5% Daño', '+5% Daño',
+    ],
+  },
+
+
+================================================================================
+ 5. EVOLUCIONES: RESUMEN Y REQUISITOS
+================================================================================
+
+Lágrima de Sangre
+  Arma base:        Látigo (whip) a Nv. 8
+  Pasiva requerida: Corazón Negro (hollowHeart)
+  Cofre:            Sí, el siguiente cofre de jefe la evoluciona
+  Efecto:           Roba vida y golpea delante y detrás.
+
+Varita Sagrada
+  Arma base:        Varita Mágica (magicWand) a Nv. 8
+  Pasiva requerida: Tomo Vacío (emptyTome)
+  Cofre:            Sí
+  Efecto:           Proyectiles dirigidos, rápidos y perforantes.
+
+Mil Filos
+  Arma base:        Cuchillo (knife) a Nv. 8
+  Pasiva requerida: Brazalete (bracers)
+  Cofre:            Sí
+  Efecto:           Perforación infinita.
+
+Devorador de Almas
+  Arma base:        Ajo (garlic) a Nv. 8
+  Pasiva requerida: Espinaca (spinach)
+  Cofre:            Sí
+  Efecto:           El aura roba vida.
+
+Vísperas Profanas
+  Arma base:        Biblia del Rey (kingBible) a Nv. 8
+  Pasiva requerida: Duplicador (duplicator)
+  Cofre:            Sí
+  Efecto:           Órbita permanente.
+
+Espiral de Muerte
+  Arma base:        Hacha (axe) a Nv. 8
+  Pasiva requerida: Imán (magnet)
+  Cofre:            Sí
+  Efecto:           Hachas en espiral con perforación infinita.
+
+Eco Devorador
+  Arma base:        Bumerán de Ceniza (boomerang) a Nv. 8
+  Pasiva requerida: Brazalete (bracers)
+  Cofre:            Sí
+  Efecto:           Perforación infinita y retorno acelerado.
+
+Tormenta de Almas
+  Arma base:        Rayo en Cadena (chainLightning) a Nv. 8
+  Pasiva requerida: Tomo Vacío (emptyTome)
+  Cofre:            Sí
+  Efecto:           Más saltos, alcance y recarga reducida.
+
+Legión de Cuervos
+  Arma base:        Cuervo Autómata (drone) a Nv. 8
+  Pasiva requerida: Duplicador (duplicator)
+  Cofre:            Sí
+  Efecto:           Más cuervos, más duración y cadencia.
+
+Bastión Espectral
+  Arma base:        Escudo de Ánimas (aegis) a Nv. 8
+  Pasiva requerida: Corazón Negro (hollowHeart)
+  Cofre:            Sí
+  Efecto:           Más escudos y mayor reducción de daño.
+
+Rayo Estelar
+  Arma base:        Láser de Éter (laser) a Nv. 8
+  Pasiva requerida: Espinaca (spinach)
+  Cofre:            Sí
+  Efecto:           Haz más largo, ancho y dañino.
+
+Marea Negra
+  Arma base:        Estigma (zone) a Nv. 8
+  Pasiva requerida: Imán (magnet)
+  Cofre:            Sí
+  Efecto:           Zonas más grandes, duraderas y numerosas.
+
+Cacería Salvaje
+  Arma base:        Sabueso Espectral (summon) a Nv. 8
+  Pasiva requerida: Brazalete (bracers)
+  Cofre:            Sí
+  Efecto:           Más sabuesos, velocidad y duración.
+
+Aguja del Caos
+  Arma base:        Dardo Rebelde (ricochet) a Nv. 8
+  Pasiva requerida: Duplicador (duplicator)
+  Cofre:            Sí
+  Efecto:           Más rebotes, perforación y proyectiles.
+
+REGLA GENERAL:
+- El arma debe estar a Nv. 8.
+- La pasiva enlazada debe estar equipada (nivel 1 o superior).
+- El siguiente cofre de jefe que se abra aplica la evolución.
+- Para cambiar el nombre de una evolución, edita evolution.name.
+- Para cambiar la pasiva que la desbloquea, edita evolution.passive.
+- Para cambiar su icono, edita evolution.icon.
+- No cambies evolution.id salvo que sepas dónde se usa.
+
+
+================================================================================
+ 6. POWERUPS PERMANENTES (MONEDAS)
+================================================================================
+
+Se compran en la pantalla "PowerUps permanentes".
+Se guardan en localStorage y se aplican a todos los personajes.
+Máximo actual: 5 niveles por PowerUp.
+
+ID interno   Nombre visible   Icono   Efecto por nivel        Coste base   Escala
+might        Fuerza           ⚔       +6% Daño                30           1.90
+moveSpeed    Velocidad        »       +4% Movimiento          30           1.90
+maxHp        Vitalidad        ♥       +15 Vida máxima         35           1.90
+magnet       Imán             ∩       +15% Radio de recogida  25           1.85
+greed        Codicia          ◉       +12% Monedas            25           1.85
+
+FÓRMULA DEL COSTE:
+  coste = redondear5( costeBase * escala ^ nivelActual )
+  El redondeo se hace al múltiplo de 5 más cercano.
+
+NOTA IMPORTANTE:
+- La pasiva "Imán" (id: magnet, durante la partida) y el PowerUp permanente
+  "Imán" (id: magnet, entre partidas) tienen el mismo nombre visible pero son
+  sistemas distintos. No los confundas al buscar.
+- Renombrar "name" es seguro.
+- Cambiar "id" obliga a actualizar:
+    src/config/powerups.js
+    src/engine/storage.js
+    src/game/Game.js (recomputeStats)
+- Añadir un PowerUp nuevo también requiere programar su efecto en
+  Game.recomputeStats(). La interfaz lo mostrará automáticamente.
+- Los PowerUps actuales modifican:
+    might      -> multiplicador de daño
+    moveSpeed  -> multiplicador de velocidad
+    maxHp      -> vida máxima
+    magnet     -> radio de recogida
+    greed      -> monedas obtenidas
+
+
+================================================================================
+ 7. ENEMIGOS Y JEFES DISPONIBLES
+================================================================================
+
+ID interno    Nombre visible             Tipo
+bat           Murciélago                 Horda rápida
+zombie        Siervo podrido             Horda básica
+skeleton      Esqueleto                  Horda resistente
+imp           Diablillo                  Enjambre muy rápido
+wraith        Espectro                   Enemigo rápido
+brute         Bruto de la cripta         Tanque lento
+boneKnight    Caballero de Hueso         Mini-jefe / jefe
+necromancer   Necromante de la Cripta    Jefe
+reaper        La Muerte                  Jefe final invencible
+
+TÍTULOS DE JEFES (se alternan):
+- Caballero de la Cripta
+- Necromante sin Nombre
+- Verdugo de la Capilla
+- Señor de los Gusanos
+- Custodio del Relicario
+- Ángel Caído
+- El que Vela los Ataúdes
+
+LÍMITE DE VELOCIDAD:
+- Ningún enemigo puede superar el 90% de la velocidad actual del jugador.
+- Se aplica al generar enemigos y también durante el movimiento.
+- Afecta a jefes, mini-jefes, élites, La Muerte y enemigos acelerados por afijos.
+- Si el jugador cambia de velocidad, el límite se recalcula automáticamente.
+
+NOMBRES DE JEFES Y ENEMIGOS:
+- Cambiar "name" en src/config/enemies.js es seguro.
+- Cambiar los textos de BOSS_TITLES también es seguro.
+- Cambiar el "id" de un enemigo requiere actualizar SPAWN_TIERS y cualquier
+  referencia de jefe.
+- Para añadir un enemigo nuevo:
+  1. Copia un bloque dentro de ENEMY_TYPES.
+  2. Usa un id nuevo.
+  3. Añade ese id a una o varias entradas de SPAWN_TIERS con su peso.
+  4. Opcionalmente crea assets/sprites/enemies/tuId.png.
+  5. Si es jefe, añádelo a buildBossSchedule() o al sistema que corresponda.
+
+
+================================================================================
+ 8. OBJETOS, DROPS Y NOMBRES VISIBLES
+================================================================================
+
+Botín de candelabros/antorchas:
+- Monedas
+- Pollo asado (cura vida)
+- Imán (atrae todas las gemas)
+- Rosario (purifica enemigos en pantalla)
+- Reloj (congela enemigos)
+
+Gemas de experiencia:
+- Azul: valor bajo
+- Verde: valor medio
+- Roja: valor alto
+
+Cofre:
+- Lo suelta un jefe al morir.
+- Se recoge tocándolo.
+- Sube un arma aleatoria o evoluciona un arma que cumpla los requisitos.
+- También entrega monedas.
+
+Objetos destructibles:
+- Antorcha (torch)
+- Candelabro (candelabra)
+
+Estos nombres y textos están mayormente en el código de Game.js, no en un
+archivo de configuración independiente.
+
+
+================================================================================
+ 9. QUÉ SE PUEDE CAMBIAR DE FORMA SEGURA
+================================================================================
+
+SEGURO (solo cambia el texto visible):
+- character.name
+- character.title
+- character.description
+- weapon.name
+- weapon.description
+- weapon.levels[n].label
+- passive.name
+- passive.description
+- passive.levels[n]
+- evolution.name
+- evolution.description
+- evolution.lore
+- enemy.name
+- BOSS_TITLES
+- PowerUp.name
+- PowerUp.description
+- Textos de index.html
+
+REQUIERE ACTUALIZAR REFERENCIAS:
+- character.id
+- weapon.id
+- passive.id
+- evolution.passive
+- character.startingWeapon
+- enemy.id
+- PowerUp.id
+- icon (si el icono no existe, aparece el de respaldo)
+- spritePath (si la ruta no existe, se usa el arte procedural)
+
+NO CAMBIAR SIN AÑADIR CÓDIGO:
+- weapon.behavior a un valor nuevo
+- Efectos nuevos de pasivas
+- Efectos nuevos de PowerUps permanentes
+- Nuevos tipos de botín
+- Nuevos tipos de ataque
+
+REGLAS DE ORO:
+1. Los IDs no deben repetirse.
+2. Los IDs no deben contener espacios ni acentos.
+3. Usa comillas simples en los textos de los .js.
+4. No borres comas entre propiedades.
+5. Mantén 8 niveles por arma y por pasiva.
+6. Haz una copia de seguridad antes de cambios grandes.
+7. Después de editar, recarga con Ctrl+F5 y revisa la consola del navegador.
+
+
+================================================================================
+ 10. AÑADIR MÁS ESPACIOS DE ARMAS O PASIVAS
+================================================================================
+
+El juego usa 6 espacios de armas y 6 de pasivas.
+Si quieres ampliarlos, hay que cambiar varios lugares, no solo la interfaz:
+
+- src/game/Game.js:
+    addWeapon()          -> comprueba weapons.length >= 6
+    addPassive()         -> comprueba passives.length >= 6
+    buildLevelUpOptions()-> usa weapons.length < 6 y passives.length < 6
+    buildLevelUpOptions()-> genera cartas según el inventario
+- src/ui/UI.js:
+    buildInventorySlots()-> crea 6 slots de armas y 6 de pasivas
+- style.css:
+    puede necesitar ajustes visuales para que quepan más slots en móvil.
+
+Si solo quieres cambiar los nombres de las armas/pasivas, no toques estos
+límites.
+
+
+================================================================================
+ 11. COMPROBACIÓN DESPUÉS DE EDITAR
+================================================================================
+
+[ ] El archivo .js no tiene errores de comas, comillas o llaves.
+[ ] El id nuevo no está repetido.
+[ ] El startingWeapon del personaje existe.
+[ ] El arma tiene 8 niveles.
+[ ] La pasiva tiene 8 textos de nivel.
+[ ] La evolución apunta a una pasiva existente.
+[ ] El PowerUp tiene su efecto programado si es nuevo.
+[ ] El spritePath existe o se acepta el sprite procedural.
+[ ] El personaje aparece en la pantalla de selección.
+[ ] El arma aparece en las cartas de subida de nivel.
+[ ] El juego carga sin errores en la consola del navegador.
+[ ] Se probó en móvil o en una ventana estrecha.
+
+--------------------------------------------------------------------------------
+ 12. AFIJOS DE PISTA (MODO RITMO)
+--------------------------------------------------------------------------------
+
+Los afijos se detectan automáticamente con el análisis de audio.
+Cada pista recibe hasta dos. No se configuran a mano.
+
+GRAVE (grave)
+  Señal: predominan los graves sobre los agudos.
+  Efecto: más brutos y élites, menos enjambre, +8% vida enemiga.
+  Símbolo: ♰
+
+ENJAMBRE (swarm)
+  Señal: predominan agudos y aire.
+  Efecto: más murciélagos y diablillos, +8% velocidad, +16% cantidad.
+  Símbolo: ✦
+
+FRENESÍ (frenzy)
+  Señal: densidad de onsets alta.
+  Efecto: oleadas más frecuentes, botín extra y +5% élites.
+  Símbolo: ⚡
+
+CRESCENDO (crescendo)
+  Señal: pico de intensidad en el último tercio de la canción.
+  Efecto: mini-jefe en el clímax, oleada final reforzada y cofre doble.
+  Símbolo: ☀
+
+--------------------------------------------------------------------------------
+ 13. MODO RITMO (MOVIMIENTO HÍBRIDO)
+--------------------------------------------------------------------------------
+
+Se elige desde el menú principal con el botón "Modo Ritmo", que ocupa la primera casilla y es el modo principal.
+
+QUÉ CAMBIA:
+- El jugador y los enemigos aceleran al acercarse la negra y se frenan entre beats.
+- Factor de movimiento aproximado: 0,85x en el contratiempo y 1,30x en el beat.
+- La velocidad media se mantiene cerca de 1x para no alterar la dificultad global.
+- Los enemigos hacen un rebote visual y el jugador deja una onda de paso.
+
+QUÉ SE MANTIENE:
+- Setlist, análisis de audio, afijos, personajes, armas y mejoras automáticas.
+- El control continuo con WASD, flechas o joystick.
+- El tope del 90% de la velocidad del jugador para los enemigos.
+- Cada 10% de la canción hay una oleada de hito un 60% más grande.
+- El Modo Clásico ocupa la segunda casilla del menú.
+- La versión anterior del modo ritmo queda desactivada en el menú principal.
+
+--------------------------------------------------------------------------------
+ 14. BESTIARIO GARANTIZADO EN MODO RITMO
+--------------------------------------------------------------------------------
+
+OBJETIVO:
+- En una pista promedio de 4 minutos deben aparecer los 9 tipos de enemigo.
+- La Muerte debe disponer de al menos el 15% final de la canción.
+- En la práctica se reserva el 20% final.
+
+TIPOS NORMALES FORZADOS:
+- 8% de la pista: Diablillo (imp)
+- 16%: Esqueleto (skeleton)
+- 24%: Espectro (wraith)
+- 32%: Bruto de la cripta (brute)
+- Murciélago y Siervo podrido aparecen desde el inicio.
+
+JEFES:
+- 35%: Caballero del Compás (boneKnight, mini-jefe)
+- 60%: Necromante del Clímax (necromancer, jefe)
+- 80%: La Muerte (reaper, jefe final invencible)
+
+REGLAS:
+- Los jefes intermedios solo se programan en pistas de 60 segundos o más.
+- La Muerte aparece siempre al 80% de la pista.
+- La Muerte no puede morir; hay que sobrevivir hasta el final. El Destierro sí entrega un cofre extra.
+- Al terminar la pista, todos los enemigos se limpian automáticamente.
+- El tope del 90% de velocidad del jugador sigue aplicándose a La Muerte.
+
+OLEADAS DE HITO:
+- Cada 10% de la canción (10%, 20%, ..., 90%) hay una oleada de hito.
+- La oleada de hito tiene un 60% más de enemigos que la oleada normal más cercana.
+- Se coloca en el instante exacto del múltiplo del 10%.
+- Las oleadas normales situadas a menos de 0,9 s se sustituyen para evitar duplicados.
+
+DESTIERRO:
+- La Muerte sigue siendo invencible, pero acumula daño en una barra de Destierro.
+- Cada golpe contra La Muerte aporta solo el 50% de su daño a la barra.
+- Al llenar la barra, queda desterrada 5 segundos.
+- Mientras está desterrada no se mueve, no daña por contacto y no recibe daño.
+- El destierro entrega un cofre automático y monedas extra.
+- El siguiente umbral aumenta un 35%.
+- La pista termina al 100%; no se puede matar a La Muerte.
+- El mismo sistema se aplica a La Muerte del modo supervivencia.
+
+--------------------------------------------------------------------------------
+ FIN DEL ARCHIVO
+--------------------------------------------------------------------------------

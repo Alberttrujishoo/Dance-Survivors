@@ -1,0 +1,5 @@
+﻿# Capturas y archivos de sistema
+capture.png
+*.log
+.DS_Store
+Thumbs.db
