@@ -53,6 +53,21 @@ El juego detecta dispositivos táctiles y equipos de gama baja para mantener el 
 2. **Modo Clásico**: la supervivencia original de 15 o 30 minutos.
 3. **PowerUps permanentes**: mejoras entre partidas.
 
+## Demos integradas
+
+El modo ritmo incluye seis demos seleccionables desde el desplegable **Añadir demo**:
+
+| Demo | Género | BPM | Duración |
+|---|---|---:|---:|
+| SYSTEM RAVE | Hyper Techno | 150 | 0:36 |
+| MIDNIGHT DEEP | Deep House | 122 | 3:00 |
+| VELVET BASEMENT | Deep House | 124 | 3:05 |
+| NEON ASCENSION | Trance | 138 | 3:10 |
+| EUPHORIA CIRCUIT | Trance | 140 | 3:00 |
+| EURO HEARTS | Eurodance | 132 | 3:05 |
+
+Las cinco demos nuevas se generan en el navegador, se cachean y usan BPM exacto conocido para que el análisis y las armas queden perfectamente sincronizados.
+
 ## Características
 
 - 4 personajes, 14 armas, 6 pasivas, 8 niveles por arma/pasiva y 14 evoluciones.
@@ -65,6 +80,7 @@ El juego detecta dispositivos táctiles y equipos de gama baja para mantener el 
 - **Oleadas de hito**: cada 10% de la canción genera una oleada un 60% más grande.
 - **Destierro**: cada golpe contra La Muerte vale un 50% para llenar su barra; al completarla queda desterrada y entrega un cofre extra.
 - **Afijos de pista**: el análisis de graves, agudos, densidad de onsets y picos modifica enemigos, oleadas, botín y el cofre final.
+- **Demos originales**: deep house, trance y eurodance de ~3 minutos, seleccionables y sincronizadas con BPM exacto.
 - Pools de capacidad fija para enemigos, proyectiles, gemas, objetos, números y efectos.
 - Spatial Hash Grid para separación y colisiones de cientos de enemigos.
 - Mapa infinito con tiles procedurales, antorchas y candelabros destructibles.

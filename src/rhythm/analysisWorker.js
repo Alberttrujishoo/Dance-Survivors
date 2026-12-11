@@ -187,6 +187,7 @@ function refineBeatGrid(onsetNorm, totalFrames, frameRate, roughBpm, roughPhase,
 
 function analyze(data) {
   const { channels, sampleRate, duration } = data;
+  const bpmHint = Number(data.bpmHint) || 0;
   const { mono, sampleRate: rate } = downmix(channels, sampleRate);
   const totalFrames = Math.max(1, Math.floor((mono.length - FFT_SIZE) / HOP_SIZE) + 1);
   const frameRate = rate / HOP_SIZE;
@@ -334,6 +335,10 @@ function analyze(data) {
   // Evita tempos absurdamente altos por detección de subdivisiones.
   while (bpm > 190) bpm /= 2;
   while (bpm < 68) bpm *= 2;
+
+  // Las demos generadas conocen su BPM exacto; úsalo como referencia para
+  // evitar pequeñas desviaciones de la autocorrelación.
+  if (bpmHint >= 60 && bpmHint <= 200) bpm = bpmHint;
 
   const periodFrames = (60 / bpm) * frameRate;
   let bestPhase = 0;

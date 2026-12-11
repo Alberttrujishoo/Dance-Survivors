@@ -1079,5 +1079,26 @@ DESTIERRO:
 - El mismo sistema se aplica a La Muerte del modo supervivencia.
 
 --------------------------------------------------------------------------------
+ 15. DEMOS INTEGRADAS
+--------------------------------------------------------------------------------
+
+Se eligen en el desplegable "Añadir demo" de la pantalla de setlist.
+
+DEMOS DISPONIBLES:
+- SYSTEM RAVE (Hyper Techno, 150 BPM, 0:36)
+- MIDNIGHT DEEP (Deep House, 122 BPM, 3:00)
+- VELVET BASEMENT (Deep House, 124 BPM, 3:05)
+- NEON ASCENSION (Trance, 138 BPM, 3:10)
+- EUPHORIA CIRCUIT (Trance, 140 BPM, 3:00)
+- EURO HEARTS (Eurodance, 132 BPM, 3:05)
+
+NOTAS:
+- Las cinco demos nuevas se generan en el navegador como WAV mono a 22.050 Hz.
+- Se cachean para no regenerarlas cada vez.
+- Usan BPM exacto conocido para el análisis rítmico.
+- Se pueden añadir varias demos distintas al mismo setlist.
+- No se puede añadir dos veces la misma demo.
+
+--------------------------------------------------------------------------------
  FIN DEL ARCHIVO
 --------------------------------------------------------------------------------

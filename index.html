@@ -227,7 +227,8 @@
             <div class="rhythm-actions">
               <input id="rhythmAudioInput" type="file" accept="audio/*,.mp3,.ogg,.wav,.m4a,.flac" multiple hidden />
               <button id="btnRhythmAdd" class="btn btn-secondary" type="button">+ Añadir canciones</button>
-              <button id="btnRhythmDemo" class="btn btn-ghost" type="button">♫ Usar demo</button>
+              <select id="rhythmDemoSelect" class="rhythm-demo-select" aria-label="Elegir canción de demo"></select>
+              <button id="btnRhythmDemo" class="btn btn-ghost" type="button">♫ Añadir demo</button>
               <button id="btnRhythmClear" class="btn btn-ghost" type="button">Vaciar</button>
             </div>
 
@@ -378,6 +379,7 @@
   <script src="src/rhythm/visualex/utils.js"></script>
   <script src="src/rhythm/visualex/scenes.js"></script>
   <script src="src/rhythm/visualex/demo.js"></script>
+  <script src="src/rhythm/visualex/demoLibrary.js"></script>
   <script type="module" src="src/main.js"></script>
 </body>
 </html>

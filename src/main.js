@@ -250,7 +250,12 @@ async function startRhythmPreparation(payload) {
             detail: `Pista ${index + 1} de ${total}: ${track.title}`,
           });
         };
-        track.analysis = await analyzer.analyzeFile(track.file, audio.ctx, progressCallback);
+        track.analysis = await analyzer.analyzeFile(
+          track.file,
+          audio.ctx,
+          progressCallback,
+          { bpmHint: track.bpmHint || 0 },
+        );
         activeAnalyzer = null;
       }
 

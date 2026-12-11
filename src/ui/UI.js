@@ -74,6 +74,8 @@ export class UI {
     this.rhythmTrackCount = document.getElementById('rhythmTrackCount');
     this.rhythmSummary = document.getElementById('rhythmSummary');
     this.rhythmAudioInput = document.getElementById('rhythmAudioInput');
+    this.rhythmDemoSelect = document.getElementById('rhythmDemoSelect');
+    this.rhythmDemoButton = document.getElementById('btnRhythmDemo');
     this.rhythmCharacterPicker = document.getElementById('rhythmCharacterPicker');
     this.rhythmDifficultyPicker = document.getElementById('rhythmDifficultyPicker');
     this.rhythmStartButton = document.getElementById('btnStartRhythm');
@@ -134,6 +136,7 @@ export class UI {
     this.buildCharacterCards();
     this.buildRhythmCharacterPicker();
     this.buildDifficultyPicker();
+    this.populateDemoOptions();
     this.bindEvents();
     this.renderRhythmTracks();
   }
@@ -383,31 +386,79 @@ export class UI {
     this.renderRhythmTracks();
   }
 
-  addDemoTrack() {
-    if (this.demoTrackAdded && this.rhythmTracks.some((track) => track.source === 'demo')) {
-      this.showRhythmSummaryMessage('La demo SYSTEM RAVE ya está en el setlist.', false);
+  populateDemoOptions() {
+    const select = this.rhythmDemoSelect;
+    const library = window.VisualEX?.DemoLibrary;
+    if (!select || !library?.tracks?.length) return;
+    select.innerHTML = '';
+    for (const track of library.tracks) {
+      const option = document.createElement('option');
+      option.value = track.id;
+      option.textContent = `${track.title} · ${track.genre} · ${track.bpm} BPM`;
+      select.appendChild(option);
+    }
+    select.value = 'midnightDeep';
+  }
+
+  async addDemoTrack() {
+    const select = this.rhythmDemoSelect;
+    const demoId = select?.value || 'systemRave';
+    if (this.rhythmTracks.some((track) => track.source === 'demo' && track.demoId === demoId)) {
+      this.showRhythmSummaryMessage('Esa demo ya está en el setlist.', false);
       return;
     }
+
+    const library = window.VisualEX?.DemoLibrary;
     const demo = window.VisualEX?.DemoTrack;
-    if (!demo?.createFiles) {
+    if (!library?.createFile && !demo?.createFiles) {
       this.showRhythmSummaryMessage('La demo musical no está disponible.', true);
       return;
     }
-    const files = demo.createFiles();
-    this.rhythmTrackId += 1;
-    this.rhythmTracks.push({
-      id: this.rhythmTrackId,
-      file: files.audioFile,
-      title: files.title,
-      artist: files.artist,
-      duration: files.duration,
-      bpm: files.bpm,
-      analysis: null,
-      plan: null,
-      source: 'demo',
-    });
-    this.demoTrackAdded = true;
-    this.renderRhythmTracks();
+
+    const oldLabel = this.rhythmDemoButton?.textContent;
+    if (this.rhythmDemoButton) {
+      this.rhythmDemoButton.disabled = true;
+      this.rhythmDemoButton.textContent = 'Generando demo…';
+    }
+    if (select) select.disabled = true;
+    this.showRhythmSummaryMessage('Generando pista de demo…', false);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+
+    try {
+      const files = library?.createFile
+        ? library.createFile(demoId)
+        : demo.createFiles();
+      if (!files?.audioFile) throw new Error('No se pudo generar el audio.');
+
+      this.rhythmTrackId += 1;
+      this.rhythmTracks.push({
+        id: this.rhythmTrackId,
+        file: files.audioFile,
+        title: files.title,
+        artist: files.artist || `${files.genre || 'Demo'} · Dance Survivors`,
+        genre: files.genre || 'Demo',
+        duration: files.duration,
+        bpm: files.bpm,
+        bpmHint: files.bpm,
+        analysis: null,
+        plan: null,
+        source: 'demo',
+        demoId,
+      });
+      this.demoTrackAdded = true;
+      this.renderRhythmTracks();
+    } catch (error) {
+      this.showRhythmSummaryMessage(
+        `No se pudo generar la demo: ${error?.message || 'error desconocido'}`,
+        true,
+      );
+    } finally {
+      if (this.rhythmDemoButton) {
+        this.rhythmDemoButton.disabled = false;
+        this.rhythmDemoButton.textContent = oldLabel || '♫ Añadir demo';
+      }
+      if (select) select.disabled = false;
+    }
   }
 
   removeRhythmTrack(id) {
@@ -446,7 +497,7 @@ export class UI {
       const icon = document.createElement('span');
       icon.textContent = '♫';
       const text = document.createElement('p');
-      text.textContent = 'Aún no hay canciones. Añade archivos de audio o usa la demo integrada.';
+      text.textContent = 'Aún no hay canciones. Añade archivos de audio o usa una demo integrada.';
       empty.append(icon, text);
       this.rhythmTrackList.appendChild(empty);
     } else {
@@ -468,7 +519,7 @@ export class UI {
         const meta = document.createElement('div');
         meta.className = 'track-meta';
         const source = document.createElement('span');
-        source.textContent = track.artist || (track.source === 'demo' ? 'VisualEX Demo' : (track.file?.type || 'audio'));
+        source.textContent = track.artist || (track.source === 'demo' ? (track.genre || 'Dance Survivors Demo') : (track.file?.type || 'audio'));
         const details = document.createElement('span');
         if (track.analysis) {
           details.innerHTML = `<b>${Math.round(track.analysis.bpm)} BPM</b> · ${this.formatTrackTime(track.analysis.duration)}`;

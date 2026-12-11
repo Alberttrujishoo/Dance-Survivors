@@ -15,7 +15,7 @@ export class AudioAnalyzer {
    * @param {AudioContext} audioContext
    * @param {(progress:number, stage:string) => void} onProgress
    */
-  async analyzeFile(file, audioContext, onProgress = () => {}) {
+  async analyzeFile(file, audioContext, onProgress = () => {}, options = {}) {
     const arrayBuffer = await file.arrayBuffer();
     if (this.cancelled) throw new DOMException('Análisis cancelado', 'AbortError');
     onProgress(0.03, 'Decodificando audio');
@@ -30,10 +30,10 @@ export class AudioAnalyzer {
       }
     });
     if (this.cancelled) throw new DOMException('Análisis cancelado', 'AbortError');
-    return this.analyzeBuffer(audioBuffer, onProgress);
+    return this.analyzeBuffer(audioBuffer, onProgress, options);
   }
 
-  async analyzeBuffer(audioBuffer, onProgress = () => {}) {
+  async analyzeBuffer(audioBuffer, onProgress = () => {}, options = {}) {
     this.cancelled = false;
     const channels = [];
     for (let channel = 0; channel < audioBuffer.numberOfChannels; channel += 1) {
@@ -87,6 +87,7 @@ export class AudioAnalyzer {
           channels,
           sampleRate: audioBuffer.sampleRate,
           duration: audioBuffer.duration,
+          bpmHint: Number(options.bpmHint) || 0,
         },
         channels.map((channel) => channel.buffer),
       );
